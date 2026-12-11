@@ -28,7 +28,26 @@ O routing é uma parte central dos dados e uma limitação. O questionário tem 
 
 O Notebook 2 codifica as variáveis categóricas. As 205 ordinais e binárias ficam numa coluna cada, as 22 nominais passam a 171 colunas one-hot e as 33 numéricas ficam como estão. O total é 409 features.
 
-A seleção remove 70 colunas quase constantes e 6 duplicadas. O conjunto passa a 333. A criação de features acrescenta `N_DIFICULDADES`, `N_DOENCAS`, `IMC` e `N_NAO_APLICAVEL`, e o total passa a 337. A idade mínima declarada acrescenta `IDADE_MINIMA` e `FAIXA_MINIMA`, e o total passa a 339. A validação dos limites usa `IN2`, `IN3`, `IN4`, `IN25`, `IN26`, `IN45`, `IN47` e `IN24 + 15`. A `IN25` foi rejeitada por ter 2,8% de valores acima do limite superior da faixa. A tabela seguinte resume o contributo de cada etapa, medido com o mesmo HistGradientBoosting e as mesmas folds.
+**Justificação das ordens (decisão D2).** A ordem usada é a ordem das respostas no questionário, nunca uma ordem aprendida com o alvo — isto evita fuga na codificação. Para cada uma das 44 escalas ordinais/binárias, a regra é a mesma: a resposta é substituída pela sua posição (0, 1, 2, ...), e os códigos de entrevista ficam fora da escala (−1, −2, −3). A tabela seguinte documenta as famílias de escalas e o significado da sua ordem; é o registo escrito exigido pela decisão D2.
+
+| Família de escala (exemplo) | Ordem atribuída (0 → k) | Porquê |
+|---|---|---|
+| Binárias | `Não` → `Sim`; `Não utiliza` → `Utiliza` | Duas respostas sem grau intermédio; 0/1 é a codificação natural. |
+| Dificuldade (`Nenhuma / Alguma / Muita / Não consegue de todo`) | Crescente gravidade | A pergunta já vem ordenada por severidade; `nunca tentou` fica como −3, fora da escala. |
+| Saúde geral (`Muito bom → Bom → Razoável → Mau → Muito mau`) | Crescente gravidade (0 = melhor) | A direção é a do inquérito: **valor maior = pior saúde**. Árvores não dependem do sentido, mas a direção fica registada para a interpretabilidade. |
+| Limitação e dor | `Nada` → `Limitado…` → `Severamente`; `Nenhuma` → … → `Muito intensa` | Ordem clínica monotónica; nenhuma resposta intermédia foi reordenada à mão. |
+| Frequência (`Nunca` → `Menos de uma vez/semana` → `1–3/semana` → `4–6/semana` → `Diariamente`) | Crescente frequência | Ordens de consumo e atividade são naturais em frequência; o mesmo vale para SK/álcool (`0 bebidas/dia` → `16 ou mais`). |
+| Há quanto tempo (`Nos últimos 12 meses` → … → `5 anos ou mais` → `Nunca`) | Crescente distância temporal | `Nunca` é o extremo; o código mantém a monotonicidade de recência. |
+| Tabaco (`Não fuma` → `Já fumou` → `Fuma ocasionalmente` → `Fuma diariamente`) | Crescente exposição | A ordem do questionário é já uma ordem de exposição; não foi imposta uma ordem social externa. |
+| Escolaridade (`Nenhum nível` → `Básico 1.º/2.º` → `3.º ciclo` → `Secundário` → … → `Superior`) | Crescente nível | Ordem institucional dos níveis de ensino; é uma suposição de monotonicidade em anos de escolaridade. |
+| Opiniões (Likert, `Totalmente em desacordo` → … → `Totalmente de acordo`) | Crescente concordância | Escala Likert de 7 pontos; a ordem é a da resposta. |
+| Suporte social (`Nenhuma preocupação` → `Pouca` → `Alguma` → `Muita`) | Crescente apoio | `Não consegue avaliar` é −3, fora da escala. |
+
+Duas notas sobre o que **não** foi feito. Primeiro, não recodificámos `MAINSTAT`, `MARSTALEGAL` e `HATLEVEL` com uma ordem social manual (ex.: estudante → empregado → reformado), como D2 sugeria: a comparação em CV de one-hot (0,4657), ordinal (0,4636) e categorias raras (0,4629) deu empate técnico, pelo que usámos a ordem nativa do questionário sem lhe atribuir um significado social não medido. Segundo, as variáveis sem ordem (sexo, região, profissão) foram `one-hot`; os códigos especiais nunca participam da ordem.
+
+A seleção remove 70 colunas quase constantes e 6 duplicadas. O conjunto passa a 333. A criação de features acrescenta `N_DIFICULDADES`, `N_DOENCAS`, `IMC` e `N_NAO_APLICAVEL`, e o total passa a 337. A idade mínima declarada acrescenta `IDADE_MINIMA` e `FAIXA_MINIMA`, e o total passa a 339. A validação dos limites usa `IN2`, `IN3`, `IN4`, `IN25`, `IN26`, `IN45`, `IN47` e `IN24 + 15`. A `IN25` foi rejeitada por ter 2,8% de valores acima do limite superior da faixa. As duas tabelas seguintes resumem o contributo de cada etapa, medida com o mesmo HistGradientBoosting e as mesmas folds. A primeira é da execução original, anterior ao §4.1, e descreve a base 339 da entrega; a segunda é da re-execução de 29 nov, já com a remoção das 28 colunas ruidosas, e descreve a base 311.
+
+**Execução original — base 339 (entrega):**
 
 | Etapa | Features | Macro-F1 | Desvio padrão |
 |---|---|---|---|
@@ -36,6 +55,17 @@ A seleção remove 70 colunas quase constantes e 6 duplicadas. O conjunto passa 
 | + seleção | 333 | 0,4688 | 0,0035 |
 | + contagens e IMC | 337 | 0,4663 | 0,0085 |
 | + idade mínima | 339 | 0,4742 | 0,0073 |
+
+**Re-execução de 29 nov — base 311 (§4.1 aplicado):**
+
+| Etapa | Features | Macro-F1 | Desvio padrão |
+|---|---|---|---|
+| Apenas codificação | 409 | 0,4625 | 0,0051 |
+| + seleção e blocos ruidosos | 305 | 0,4710 | 0,0069 |
+| + contagens e IMC | 309 | 0,4691 | 0,0081 |
+| + idade mínima | 311 | 0,4722 | 0,0073 |
+
+Ambas as ablações fixam `min_samples_leaf=20` e `l2_regularization=1`, os valores da execução original do Notebook 3; a re-execução do Notebook 3 de 24 nov escolheu 10/10, por consequência nenhuma das tabelas corresponde ao modelo afinado que o Notebook 3 guarda hoje. Os valores medem o contributo das features, não o do modelo afinado. Na segunda tabela a etapa «seleção» inclui já o §4.1, e o `N_NAO_APLICAVEL` é recalculado após o corte.
 
 A idade mínima é a alteração com maior efeito. O HistGradientBoosting não consegue calcular o máximo entre várias colunas, e a feature entrega-lhe essa combinação. As contagens e o IMC não melhoram o modelo sozinhas, mas ficam por serem baratas e por ajudarem modelos lineares.
 
@@ -46,6 +76,37 @@ O relatório usa duas bases ao longo do texto. A base 339 é a da entrega, do No
 ### 2.3 Verificações de coerência
 
 O treino e o teste não têm shift relevante. A diferença média das distribuições é de 0,16 pontos percentuais. A auditoria de valores impossíveis encontrou sete linhas no treino, entre elas uma pessoa de 75 a 79 anos que declara ser estudante, uma pessoa reformada com menos de 35 anos e uma com `FAIXA_MINIMA` acima da faixa real. A remoção destas linhas foi testada e deu 0,4608 contra 0,4650, uma diferença dentro do ruído. As linhas ficaram no treino e a lista vive no relatório, não no pipeline.
+
+### 2.4 Qualidade dos dados e padrão de missingness
+
+A análise anterior quantifica os códigos especiais por coluna, mas não mostra como a falta se distribui pelas faixas etárias. Essa verificação é importante porque é a prova direta de que a ausência é *routing* e não ruído. Contámos, para cada faixa, o número médio de respostas `Não aplicável` e `Sem resposta`/`NR` por pessoa, no ficheiro de treino original (10 962 linhas, 236 variáveis, sem `PID` e sem o alvo).
+
+| Faixa (código) | n | `Não aplicável`/linha | `Sem resposta`/NR por linha |
+|---|---:|---:|---:|
+| 0 (15–17) | 207 | 78,1 | 1,03 |
+| 1 (18–19) | 172 | 77,6 | 2,07 |
+| 2 (20–24) | 399 | 73,1 | 2,43 |
+| 3 (25–29) | 377 | 70,1 | 2,27 |
+| 4 (30–34) | 449 | 67,8 | 1,49 |
+| 5 (35–39) | 647 | 67,5 | 2,36 |
+| 6 (40–44) | 859 | 67,1 | 2,67 |
+| 7 (45–49) | 862 | 67,3 | 1,82 |
+| 8 (50–54) | 905 | 67,1 | 2,03 |
+| 9 (55–59) | 1 014 | 58,1 | 1,20 |
+| 10 (60–64) | 1 062 | 60,2 | 1,20 |
+| 11 (65–69) | 1 040 | 61,9 | 1,34 |
+| 12 (70–74) | 1 000 | 62,8 | 1,25 |
+| 13 (75–79) | 823 | 63,0 | 1,31 |
+| 14 (80–84) | 650 | 63,6 | 1,43 |
+| 15 (85+) | 496 | 63,6 | 1,87 |
+
+O número de `Não aplicável` cai de 78,1 na faixa mais jovem para 58,1 aos 55–59 e estabiliza perto de 63 nas faixas seguintes. A correlação entre o código da faixa e a média de `Não aplicável` por faixa é **−0,83** (a correlação linha a linha é −0,38). A quebra coincide exatamente com o gate dos 55 anos: a partir da faixa 9 as perguntas de autonomia passam a ser feitas e deixam de ser "Não aplicável". Em contraste, `Sem resposta`/NR tem correlação −0,05 com a faixa — é recusa, não routing, e por isso foi mantido como código distinto.
+
+Isto justifica três decisões anteriores com evidência quantitativa: (i) preservar os códigos especiais em vez de imputar; (ii) manter `N_NAO_APLICAVEL` como feature (ρ = −0,46 com o alvo, coerente com esta queda); (iii) tratar a transição dos 55 anos como informação legítima no Kaggle e como limitação numa aplicação real.
+
+**Auditoria de qualidade, resumida.** Não há linhas duplicadas nem `PID` repetidos. Sete linhas têm valores impossíveis ( entre elas um estudante de 75–79 anos e uma pessoa reformada com menos de 35) e foram mantidas: removê-las deu 0,4608 contra 0,4650, dentro do ruído. Quatro pessoas têm `FAIXA_MINIMA` acima da faixa declarada e a correção pós-previsão empurra essas quatro previsões para cima — é uma suposição explícita, não um erro oculto. 43 linhas com `AM1 = "Sem resposta"` tinham `IN16` vazia e foram preenchidas como "Não aplicável". Há 168 pessoas com mais de 20 respostas `Sem resposta`/NR; a feature correspondente foi testada no ecrã do Notebook 18 e deu −0,0017. Por fim, os outliers das variações de consumo (`IN59` até 8 000 com 2 valores acima de 1 000, `IN55` até 7 000 com 14) e das durações (`PE7` até 3 000) foram mantidos: o clipping foi testado em versão antiga e rejeitado. Nenhuma destas decisões remove linhas do treino.
+
+---
 
 ## 3. Metodologia
 
@@ -67,6 +128,8 @@ As submissões são manuais. O notebook gera o CSV e o utilizador submete, para 
 
 ## 4. Modelos
 
+> **Convenção de execução.** Salvo indicação em contrário, os números do Notebook 3 citados nas secções 4.1 a 4.5 são da execução original, a que gerou o ficheiro da submissão 7. A etiqueta «re-execução 24 nov» identifica a execução do mesmo notebook sobre a base 339 regenerada, cujos outputs ficaram guardados no notebook. As secções seguintes indicam a OOF ou o notebook de origem. As duas execuções são reais; os valores diferem em alguns pontos e a entrega, o 0,5089 e o público de 0,51 são da execução original.
+
 ### 4.1 Modelos de referência
 
 A primeira comparação usou sete famílias com os mesmos dados e as mesmas folds. A tabela seguinte tem o resultado agregado da CV e o resultado depois da correção `max(previsão, FAIXA_MINIMA)`.
@@ -81,17 +144,17 @@ A primeira comparação usou sete famílias com os mesmos dados e as mesmas fold
 | KNN, k=15 | 0,2939 | 0,3062 | 240 |
 | Naive Bayes | 0,2726 | 0,2808 | 165 |
 
-A árvore de decisão foi otimizada em profundidade. A melhor é `max_depth=8`, com 0,4072 ± 0,0057. Profundidades maiores overfitam. O Gradient Boosting é o melhor modelo de referência. A pesquisa de hiperparâmetros escolheu `learning_rate=0,05`, `max_leaf_nodes=15`, `min_samples_leaf=20` e `l2_regularization=1`, com 156 árvores por paragem antecipada. A pesquisa refinada não melhorou o resultado e não foi adotada.
+A árvore de decisão foi otimizada em profundidade. A melhor é `max_depth=8`, com 0,4072 ± 0,0057 nos dados anteriores de 409 colunas (0,4049 ± 0,0131 na re-execução de 24 nov na base 339). Profundidades maiores overfitam. O Gradient Boosting é o melhor modelo de referência. A pesquisa de hiperparâmetros escolheu, na execução original, `learning_rate=0,05`, `max_leaf_nodes=15`, `min_samples_leaf=20` e `l2_regularization=1`, com 156 árvores por paragem antecipada. A re-execução escolheu `min_samples_leaf=10`, `l2_regularization=10` e 183 árvores, com CV 0,4703. A pesquisa refinada não melhorou o resultado e não foi adotada.
 
 ### 4.2 Formulação ordinal
 
 O alvo é ordenado e os erros de uma faixa dominam. A formulação ordinal de Frank e Hall transforma o problema em 15 perguntas binárias, uma por cada fronteira: a faixa é maior do que k? As probabilidades acumuladas são forçadas a ser monótonas e depois convertidas nas 16 probabilidades de classe. A formulação melhora o Macro-F1 porque aproveita a ordem e porque cada classificador binário tem um problema mais fácil do que a classificação de 16 classes.
 
-O XGBoost ordinal com 5 sementes dá 0,504 com argmax e correção. O XGBoost multiclasse de 16 classes dá 0,480. A diferença de +0,024 é o maior ganho isolado do projeto e aparece em 5 de 5 folds. A combinação com o regressor HGB, com limiar 0,35 escolhido nas folds de treino, dá 0,5051. Esta é a submissão 6.
+O XGBoost ordinal com 5 sementes dá 0,504 com argmax e correção na execução original (0,4996 na re-execução). O XGBoost multiclasse de 16 classes dá 0,480 (0,4753 na re-execução). A diferença de +0,024 é o maior ganho isolado do projeto e aparece em 5 de 5 folds. A combinação com o regressor HGB, com limiar 0,35 escolhido nas folds de treino, dá 0,5051 na execução original. Esta é a submissão 6. Na re-execução, o ordinal XGBoost + regressor dá 0,5032 com limiar 0,4, e o 0,5051 dessa execução pertence à variante «média dos 3 + regressor», que escolheu limiares por fold entre 0,30 e 0,40. O mesmo valor aparece assim em duas variantes diferentes; a submissão 6 é a de uma família com limiar 0,35.
 
 A submissão 7 acrescenta duas ideias. A primeira é repetir as 15 perguntas com LightGBM e HistGradientBoosting, com parâmetros equivalentes. As três famílias têm 5, 4 e 2 sementes, o que dá 165 classificadores binários. As probabilidades das três famílias são somadas e divididas por três. A segunda ideia é a decisão. Quando a probabilidade máxima é igual ou superior a 0,40, usa-se a faixa mais provável. Abaixo disso, usa-se a mediana das probabilidades, ou seja, a faixa onde a probabilidade acumulada passa 50%. No fim aplica-se `max(previsão, FAIXA_MINIMA)`.
 
-No teste, 80,5% das decisões usam o argmax, 19,5% usam a mediana e 4 previsões são corrigidas pela idade mínima. Na execução original, as 3 655 previsões são iguais às do ficheiro submetido. A média das três famílias com mediana dá 0,5089. As famílias isoladas com mediana dão 0,5065 para o XGBoost, 0,5044 para o LightGBM e 0,5006 para o HistGradientBoosting. A concordância na faixa mais provável entre as três é 77,7%. A média compensa parte dos erros de cada família. Estes valores são os da execução que gerou o ficheiro entregue; a re-execução difere em menos de 0,002 (ver §9).
+No teste, 80,5% das decisões usam o argmax, 19,5% usam a mediana e 4 previsões são corrigidas pela idade mínima (79,7%/20,3% na re-execução de 24 nov, também com 4 correções). Na execução original, as 3 655 previsões são iguais às do ficheiro submetido. A média das três famílias com mediana dá 0,5089 na execução original (0,5087 na re-execução). As famílias isoladas com mediana dão 0,5065 para o XGBoost (0,5058 na re-execução), 0,5044 para o LightGBM e 0,5006 para o HistGradientBoosting (0,4987 na re-execução). A concordância na faixa mais provável entre as três é 77,7% (77,9% na re-execução). A média compensa parte dos erros de cada família. Estes valores são os da execução que gerou o ficheiro entregue; a re-execução difere em menos de 0,002 (ver §9).
 
 ### 4.3 Submissões
 
@@ -104,6 +167,8 @@ No teste, 80,5% das decisões usam o argmax, 19,5% usam a mediana e 4 previsões
 | 5 | 27/10 | XGBoost com regressor HGB, limiar 0,35 | 339 | 0,489 | 0,48 | `sub05_xgb_regressor.csv` |
 | 6 | 27/10 | Ordinal XGBoost com regressor, limiar 0,35 | 339 | 0,5051 | 0,49 | `sub06_ordinal_regressor.csv` |
 | 7 | 28/10 | Três ordinais com mediana, limiar 0,40 | 339 | 0,5089 | 0,51 | `sub07_ordinal_3modelos_mediana.csv` |
+
+Na re-execução de 24 nov, o Gradient Boosting otimizado (sub04) deu 0,4712. A variante de uma família da sub06 deu 0,5032 (limiar 0,4) e o 0,5051 dessa execução é a «média dos 3 + regressor» (limiares por fold entre 0,30 e 0,40); a linha 6 é a sub06 original, de uma família com limiar 0,35.
 
 A CV da sub02 aparece como 0,426 no registo de submissão e 0,4272 no quadro agregado do Notebook 3. A diferença é de arredondamento e não muda a ordem. A sub04 mostra o ruído da tabela pública. A CV deu 0,475 e o público deu 0,45. A decisão fica com a CV. A sub06 e a sub07 confirmam a ordenação. A sub08 do metastack E12, no ficheiro `sub08_metastack.csv`, foi gerada e validada, mas nunca foi submetida. O valor 0,5037 que aparece em alguns documentos é o E12 e não o melhor modelo do projeto. O melhor modelo é a sub07.
 
@@ -122,6 +187,8 @@ A ressalva de seleção aplica-se a esta tabela. O Notebook 3 escolhe os hiperpa
 | HistGradientBoosting ordinal | 15 binários por semente, `max_iter=300`, `learning_rate=0,05`, `max_leaf_nodes=15`, `min_samples_leaf=20`, `l2_regularization=1`, sem paragem antecipada, sementes 42 e 1 |
 | Regressor da sub06 | HistGradientBoostingRegressor, `max_iter=500`, paragem antecipada, limiar 0,35 |
 | Decisão final | argmax se `max(p) ≥ 0,40`, senão mediana; depois `max(previsão, FAIXA_MINIMA)` |
+
+A linha do Gradient Boosting é a da execução original; na re-execução de 24 nov, a pesquisa escolheu `min_samples_leaf=10`, `l2_regularization=10` e 183 árvores, com CV 0,4703.
 
 Todos os classificadores usam pesos `balanced`, calculados com `compute_sample_weight('balanced', y)`. O peso é importante para o Macro-F1. Sem pesos, o modelo ordinal perde cerca de 0,006.
 
@@ -154,7 +221,7 @@ A tabela condensa as experiências com número. A lista completa está em `docs/
 | Restrições | M3, restrições monotónicas | 0,0011 abaixo e 0,0003 acima | rejeitado |
 | Ordinal | Pairwise-15, T10 e P1 | +0,0162 no holdout, 0,4854 em 5-fold | não empilha na sub07, S1b 0,0050 abaixo |
 | Ordinal | C3, target-mean com pairwise-15 | 0,4886, +0,0109 em 4 de 5 | confirmado, cerca de 0,02 abaixo da sub07 |
-| Labels | Relabel E26 e E27 | 0,5364 e 0,5460 com relabel, 0,498 a 0,508 honestos | retratado |
+| Labels | Relabel E26 e E27 | 0,5364 e 0,5460 com relabel; pares honestos com relabel 0,4766 a 0,5040 e melhor fallback sem relabel 0,5083 | retratado |
 | Labels | Quarentena honesta T6 | +0,0069 | abaixo da barra |
 | Ensemble | E12 e E12b, metastack | 0,5037 e 0,5027 | congelado, superado pela sub07 |
 | Ensemble | C6, kitchen sink | 0,4787 | combinações fechadas |
@@ -228,22 +295,22 @@ Não há um bolsão removível de baixa confiança. Os 5% menos confiantes conce
 
 ### 5.3 Seleção, teto honesto e retração
 
-O valor 0,5089 é um máximo observado. O Notebook 16 repete as receitas com os rótulos regenerados dentro de cada fold. A tabela seguinte compara o valor antigo com o par honesto da mesma receita. A coluna "com relabel" é o valor que circulou nos Notebooks 13 e 15. A coluna "par honesto" usa a mesma receita, regenera os rótulos sem o fold de validação e avalia com os rótulos originais.
+O valor 0,5089 é um máximo observado. O Notebook 16 repete as receitas com os rótulos regenerados dentro de cada fold. A tabela seguinte compara o valor antigo com o par honesto da mesma receita. A coluna "com relabel" é o valor que circulou nos Notebooks 13 e 15. A coluna "par honesto" usa a mesma receita, regenera os rótulos sem o fold de validação e avalia com os rótulos originais. Todas as linhas usam argmax + correção; a mediana a 0,35, 0,40 ou 0,45 pertence ao fallback sem relabel da última coluna, não ao par com relabel.
 
-| Receita | Com relabel | Par honesto | Inflação |
-|---|---|---|---|
-| `flat`, mediana a 0,40 | 0,5409 | 0,5007 | +0,0402 |
-| `LGB`, mediana a 0,45 | 0,5417 | 0,5040 | +0,0377 |
-| `FH`, mediana a 0,35 | 0,5364 | 0,5003 | +0,0361 |
-| `HGB` | 0,5355 | 0,4909 | +0,0446 |
-| `B1`, quatro famílias | 0,5460 | 0,4981 | +0,0479 |
-| `mc5` | 0,5376 | 0,4766 | +0,0610 |
+| Receita (argmax + correção) | Com relabel | Par honesto | Inflação | Melhor fallback sem relabel |
+|---|---|---|---|---|
+| `flat` | 0,5409 | 0,5007 | +0,0402 | 0,5064 (mediana a 0,40) |
+| `LGB` | 0,5417 | 0,5040 | +0,0377 | 0,5083 (mediana a 0,45) |
+| `FH` | 0,5364 | 0,5003 | +0,0361 | 0,5035 (mediana a 0,35) |
+| `HGB` | 0,5355 | 0,4909 | +0,0446 | 0,4979 |
+| `B1`, quatro famílias | 0,5460 | 0,4981 | +0,0479 | 0,5067 (mediana a 0,40) |
+| `mc5` | 0,5376 | 0,4766 | +0,0610 | 0,4849 |
 
-O melhor fallback honesto de cada receita original é 0,5083 para o `orig-LGB` com mediana a 0,45, 0,5067 para o `orig-B1` com mediana a 0,40, 0,5064 para o `orig-flat` com mediana a 0,40, 0,5035 para o `orig-FH` com mediana a 0,35, 0,4979 para o `orig-HGB` e 0,4849 para o `orig-mc5`. O intervalo 0,504 a 0,509 resume estes valores. A sub07, com 0,5089, e o público, com 0,51, são consistentes com ele.
+Os pares honestos com relabel vão de 0,4766 a 0,5040. O melhor fallback sem relabel de cada receita original é 0,5083 para o `orig-LGB` com mediana a 0,45, 0,5067 para o `orig-B1` com mediana a 0,40, 0,5064 para o `orig-flat` com mediana a 0,40, 0,5035 para o `orig-FH` com mediana a 0,35, 0,4979 para o `orig-HGB` e 0,4849 para o `orig-mc5`. A sub07, com 0,5089, e o público, com 0,51, são consistentes com o melhor fallback.
 
-A retração tem duas evidências. A primeira é a sub11. A sub11 foi submetida e deu 0,48 público contra 0,546 estimados. O gap de −0,066 é muito acima do histórico de ±0,016 e mostra que a CV estava inflacionada. A segunda é o Notebook 16, que mede o canal em 32,4%. O canal tem uma ressalva. O relabel original escolhe as linhas pior classificadas pela probabilidade do rótulo observado. O CV honesto do Notebook 16 escolhe os 15% pior por confiança máxima. Os dois conjuntos só se sobrepõem em 269 de 1 644 linhas, ou 16,4%. O mecanismo ainda precisa de uma repetição com a mesma regra. A retração mantém-se pela sub11. O Notebook 16 não prova sozinho o mecanismo.
+A retração tem duas evidências. A primeira é a sub11. A sub11 foi submetida e deu 0,48 público contra 0,546 estimados. O gap de −0,066 é muito acima do histórico de ±0,016 e mostra que a CV estava inflacionada. A segunda é o Notebook 16, que mede o canal em 32,4%. O canal tem uma ressalva. O relabel original escolhe as linhas pior classificadas pela probabilidade do rótulo observado. O CV honesto do Notebook 16 escolhe os 15% pior por confiança máxima. Os dois conjuntos só se sobrepõem em 269 de 1 644 linhas, ou 16,4%. O mecanismo ainda precisa de uma repetição com a mesma regra. A retração mantém-se pela sub11. O Notebook 16 não prova sozinho o mecanismo. Face à referência honesta sem relabel, os pares vão de −0,0083 a +0,0004; o +0,0004 do LGB é ruído.
 
-A leitura para o relatório é que o teto honesto é 0,504 a 0,509. O valor 0,5089 está nesse intervalo. A diferença para o público é pequena. Não há evidência de que exista um caminho de +0,11 escondido nos dados.
+A leitura para o relatório é que o teto honesto observado é 0,504 a 0,509: o melhor fallback sem relabel dá 0,5083 e a sub07 0,5089. O valor 0,5089 está nesse intervalo. A diferença para o público é pequena. Não há evidência de que exista um caminho de +0,11 escondido nos dados.
 
 ### 5.4 Interpretabilidade
 
@@ -335,9 +402,11 @@ A comparação com a ficha é instrutiva. O KMedoids da ficha tem 0,26 de accura
 
 ## 8. Limitações
 
-A primeira limitação é a seleção. O valor 0,5089 foi escolhido entre variantes e limiares nas mesmas folds. O público de 0,51 confirma a ordem de grandeza, mas não transforma o valor numa estimativa sem enviesamento. A medição honesta do mesmo tipo de receita dá 0,504 a 0,509.
+A primeira limitação é a seleção. O valor 0,5089 foi escolhido entre variantes e limiares nas mesmas folds. O público de 0,51 confirma a ordem de grandeza, mas não transforma o valor numa estimativa sem enviesamento. O teto honesto observado é 0,504 a 0,509; os pares honestos com relabel vão de 0,4766 a 0,5040 e o melhor fallback sem relabel dá 0,5083.
 
 A segunda é a base. A entrega usa 339 features. A análise e as experiências usam 311. As duas bases não são uma cópia uma da outra, porque o `N_NAO_APLICAVEL` é recalculado depois do corte. O relatório indica a base em cada tabela. Uma comparação direta entre a sub07 e as experiências da base 311 tem de ter isto em conta.
+
+Ainda sobre tratamento: as regras de codificação e a deteção de colunas quase constantes foram definidas com as linhas de treino **e** de teste concatenadas (`pd.concat`). Não há rótulos nesse passo — é codificação não supervisionada — mas é estritamente transdutivo: uma Pipeline com `OneHotEncoder` e `VarianceThreshold` ajustada dentro de cada fold seria mais correta. O impacto medido foi de uma coluna (`IN5_ADM`); todas as transformações numéricas aplicadas ao teste são funções locais à linha e não estimam estatísticas do teste.
 
 A terceira é o routing. Cerca de 28% da importância do SHAP vem do bloco dos 55 e a quota mais larga do routing chega a 36%. O modelo aprende quem respondeu o quê, e isso pode inflacionar a CV e não corresponder a biologia. O mesmo vale para a idade mínima, que codifica a idade declarada noutras perguntas. Estas features são legítimas para o Kaggle, mas devem ser declaradas como limitação numa aplicação real.
 
@@ -373,7 +442,7 @@ head -1 submissions/sub07_ordinal_3modelos_mediana.csv # RowId,AGE_RANGE
 
 O projeto entrega um modelo ordinal com 0,5089 de CV observada e 0,51 público, a partir de 339 features e de 165 classificadores binários. O resultado é consistente com o teto honesto de 0,504 a 0,509 e está muito acima das referências triviais. O maior ganho veio da formulação ordinal, com +0,024 sobre o XGBoost multiclasse. A idade mínima deu +0,008. A média de três famílias com mediana deu +0,004.
 
-A linha de relabel foi retratada. A sub11 deu 0,48 público contra 0,546 estimados e o Notebook 16 mede um canal de 32,4%. A medição honesta da mesma receita fica em 0,498 a 0,508. A lição metodológica é que os rótulos e as seleções usados dentro da CV têm de ser regeneráveis sem o fold de validação.
+A linha de relabel foi retratada. A sub11 deu 0,48 público contra 0,546 estimados e o Notebook 16 mede um canal de 32,4%. Os pares honestos com relabel ficam em 0,4766 a 0,5040; o melhor fallback sem relabel dá 0,5083. A lição metodológica é que os rótulos e as seleções usados dentro da CV têm de ser regeneráveis sem o fold de validação.
 
 O erro é de sinal e não de modelo. No XGB-311, 72,3% dos erros são de uma faixa; na sub07, são 77,8%. Os blocos 4 a 7 e 11 a 14 concentram 68,9% do erro do XGB-311. O clustering não recupera as faixas e o autoencoder não passa o proxy. As variáveis do inquérito separam as grandes etapas da vida, mas não separam idades adjacentes. Para subir de forma material seria preciso recolher perguntas-ponte para os 20 a 59 anos e validar os registos à entrada.
 

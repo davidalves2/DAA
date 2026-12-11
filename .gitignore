@@ -20,6 +20,9 @@ data/*.json
 HANDOFF.md
 skills-lock.json
 
+# checkpoint package (local artefact, assembled per docs/plano_melhorias.md §0.7)
+checkpoint/
+
 # docs/: markdown reports are tracked; figures, PDFs, texts, CSVs stay local
 docs/*
 !docs/*.md
