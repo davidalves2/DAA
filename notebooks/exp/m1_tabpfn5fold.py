@@ -10,28 +10,21 @@ import os
 import time
 
 import numpy as np
-import pandas as pd
 from sklearn.metrics import f1_score
-from sklearn.model_selection import StratifiedKFold
 from tabpfn import TabPFNClassifier
 
-DATA = 'data'
-OUT = f'{DATA}/exp_m1_tabpfn5fold.json'
-tr = pd.read_csv(f'{DATA}/train_nb02.csv')
+from delivery import (DATA_DIR, blend, decide, feature_cols, folds, load_base,
+                      load_proba, save_proba, target)
+
+OUT = DATA_DIR / 'exp_m1_tabpfn5fold.json'
+tr, _ = load_base('311')
 assert tr.shape[1] == 313
-y = tr['AGE_RANGE'].to_numpy().astype(int)
-fmin = tr['FAIXA_MINIMA'].to_numpy().astype(int)
-X = tr.drop(columns=['PID', 'AGE_RANGE']).to_numpy(dtype=np.float64)
-folds = list(StratifiedKFold(5, shuffle=True, random_state=42).split(X, y))
-ref = np.load(f'{DATA}/exp_d1_probas311.npz')['oof_proba']
+y, fmin = target(tr)
+X = tr[feature_cols(tr)].to_numpy(dtype=np.float64)
+folds = folds(y)
+ref = load_proba(DATA_DIR / 'exp_d1_probas311.npz', tr['PID'].to_numpy(), key='oof_proba')
 
-
-def decide(p, thr=0.40):
-    pred = np.where(p.max(1) >= thr, p.argmax(1), (np.cumsum(p, axis=1) < 0.5).sum(1))
-    return np.maximum(pred, fmin)
-
-
-f_ref = float(f1_score(y, decide(ref), average='macro'))
+f_ref = float(f1_score(y, decide(ref, fmin), average='macro'))
 print(f'reference 311 three-family = {f_ref:.4f}; TABPFN_TOKEN set: {bool(os.environ.get("TABPFN_TOKEN"))}',
       flush=True)
 p_tab = np.zeros((len(y), 16))
@@ -42,18 +35,18 @@ for i, (a, b) in enumerate(folds):
     m.fit(X[a], y[a])
     p_tab[b] = m.predict_proba(X[b])
     print(f'fold {i}: {time.time()-t0:.0f}s acumulados', flush=True)
-np.savez_compressed(f'{DATA}/exp_m1_tabpfn_proba.npz', proba=p_tab, y=y)
+save_proba(DATA_DIR / 'exp_m1_tabpfn_proba.npz', p_tab, y=y)
 
 out = {'base': '311', 'blend': 0.5, 'threshold': 0.40,
        'reference_3family': round(f_ref, 4),
-       'tabpfn_alone': round(float(f1_score(y, decide(p_tab), average='macro')), 4)}
-blend = 0.5 * ref + 0.5 * p_tab
-pred = decide(blend)
+       'tabpfn_alone': round(float(f1_score(y, decide(p_tab, fmin), average='macro')), 4)}
+p_blend = blend({'ref': ref, 'tab': p_tab}, {'ref': 0.5, 'tab': 0.5})
+pred = decide(p_blend, fmin)
 out['blend'] = round(float(f1_score(y, pred, average='macro')), 4)
 out['delta_vs_reference'] = round(out['blend'] - f_ref, 4)
 out['per_fold'] = [round(float(f1_score(y[b], pred[b], average='macro')), 4) for _, b in folds]
 out['folds_won'] = int(sum(f1_score(y[b], pred[b], average='macro') >
-                          f1_score(y[b], decide(ref)[b], average='macro') for _, b in folds))
+                          f1_score(y[b], decide(ref, fmin)[b], average='macro') for _, b in folds))
 out['tempo_s'] = round(time.time() - t0, 1)
 json.dump(out, open(OUT, 'w'), indent=2)
 print(json.dumps(out, indent=2), flush=True)

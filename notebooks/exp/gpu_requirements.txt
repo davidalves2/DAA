@@ -1,0 +1,20 @@
+# Stack of the delivery machine (see AGENTS.md). If a pin is unavailable on the
+# GPU box, install the nearest version and record the deviation in the report.
+
+# core
+pandas==3.0.6
+scikit-learn==1.9.1
+xgboost==3.4.1
+lightgbm==4.6.0
+catboost==1.2.10
+shap==0.52
+matplotlib
+seaborn
+
+# GPU: install the CUDA build of torch for the machine first, then
+torch
+tabpfn==9.2.0
+
+# optional: Kumo full-context test (limited by RAM, not GPU)
+structured-data-models==0.3.0
+pyarrow==26.0.1
