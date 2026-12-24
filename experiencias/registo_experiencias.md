@@ -333,6 +333,38 @@ Referência: ordinal XGB 5 sementes + regressor = **0,5051** (notebook, secção
 - **Features derivadas do NB4** (ordinal XGB, 2 sementes; 28/10): `MEMBROS_65_MAIS` = HHNBPERS − HH_ACT − HH_INACT − HHNBPERS_0_13 (0 ⇒ menos de 65, só 3 exceções: a própria pessoa com 65+ conta como membro 65+), `PERGUNTADO_55` (bloco dos 55 ≠ "Não aplicável"), `SEM_MEMBROS_ATIVOS`. Resultados: sozinho 0,5007 (referência 0,5009), + reg 0,5011 (0,5025), + mediana 0,5038 (0,5042); em média com a referência 0,5053–0,5061 → **sem ganho**. O modelo já combina estas variáveis sozinho.
 - Menopausa declarada antes dos 40: 3 pessoas (PID 874, 905, 8743). O PID 874 (20-24, previsto 50-54, confiança 0,92) é o caso mais forte de provável erro na idade.
 
+## 22. Modelos de outra família, Isolation Forest e ruído da tabela pública (script fora do notebook) — 28/11/2026
+
+Ideias tiradas dos resumos das aulas que ainda não tinham sido testadas (nem por nós nem no ramo `rui-1`). Mesmas 5 partes; limiar da mediana escolhido nas 4 partes de treino (como no NB3). Referência: sub. 7 = **0,5089**.
+
+**a) Ruído da tabela pública** (o Kaggle usa ~30% do teste ≈ 1097 pessoas): 2000 subamostras de 1097 pessoas das previsões fora da amostra da sub. 7 → média 0,506, **desvio 0,016**, intervalo 95% **[0,476; 0,537]**. Com o mesmo modelo, a tabela pública mostra 0,52 ou mais em **30%** dos casos. Diferenças de 0,01–0,02 entre grupos na tabela pública não querem dizer que um modelo é melhor.
+
+**b) Juntar modelos de outra família à média da sub. 7** ("combinar modelos diversos"):
+| Variante | Macro F1 | Partes melhores que a sub. 7 |
+|---|---|---|
+| Logística sozinha (`StandardScaler` + `C=0.01`, pesos `balanced`) + mediana | 0,4484 | — |
+| MLP sozinha (1 camada de 64, `early_stopping`, 3 sementes) + mediana | 0,4400 | — |
+| sub. 7 + Logística (peso 0,1 / 0,2 / 0,3) | 0,5066 / 0,5042 / 0,5048 | 1/5, 0/5, 1/5 |
+| sub. 7 + MLP (peso 0,1 / 0,2 / 0,3) | 0,5078 / 0,5073 / 0,5064 | 2/5, 1/5, 2/5 |
+| sub. 7 + Logística + MLP (0,1 cada / 0,2 cada) | 0,5060 / 0,5026 | 1/5 |
+
+→ todas **pioram**. Os modelos lineares/MLP ficam ~0,06 abaixo dos ordinais de árvores; a diversidade não compensa a diferença de qualidade.
+
+**c) Isolation Forest como feature** (score de anomalia treinado só com as 4 partes de treino; ordinal XGB 1 semente + mediana): 0,4952 vs. 0,5026 sem ele → **pior** (1/5 partes). Confirma o T18/T18b do Rui (KMeans −0,0009, PCA +0,0036).
+
+- Conclusão: nada supera a sub. 7. Não gastar submissões.
+- Script: `experiencias/scripts/exp_diversidade.py`.
+
+## 23. Trabalho do Rui em dezembro, sub. 12/13 e clustering no NB4 — 24/12/2026
+
+O resumo completo de todas as experiências do ramo do Rui (`rui-1` e `gpu`, cerca de 100 experiências) está em **`experiencias/experiencias_rui.md`**. O essencial:
+
+- **Sub. 12 e 13 (TabPFN):** a mistura da sub. 7 com o TabPFN (uma rede pré-treinada, fora das aulas) e com um ordinal com 12 features novas dá **0,5171** na validação (+0,008 sobre a sub. 7, ganha nas 5 partes, intervalo de confiança [+0,003; +0,014]). Recalculado por nós com as previsões guardadas pelo Rui. **No Kaggle não superou a sub. 7.** Como o ganho é metade do ruído da tabela pública (±0,016, secção 22a), o Kaggle não o confirma nem o desmente. **Não adotada:** o modelo final continua a ser a sub. 7 (só técnicas das aulas, reproduzível nos nossos notebooks).
+- **Fuga de informação do relabel** (sub. 11 = 0,48 no Kaggle contra 0,546 na validação): escolher as pessoas "duvidosas" com o treino todo contamina a validação. Tudo o que usa o alvo tem de ser decidido dentro de cada parte.
+- **Procuras automáticas** (algoritmo genético, PSO, *simulated annealing*, *bandits*): os ganhos encontrados dentro da procura desaparecem em dados novos.
+- **Redes neuronais** (0,41–0,43), *stacking*, CatBoost, *target encoding*, +170 features: nada melhora a média de 3 ordinais.
+- **Clustering** (NB06 do Rui) → integrado no **NB4, secção 5.3**: KMeans sem o alvo, ARI 0,08–0,11 para k = 2…16 (os grupos não coincidem com as faixas); com k = 2 separa quase exatamente os 55 anos (98,1% vs. 13,8% de pessoas com 55+); com k = 16 só as pontas (15-17, 85+) formam grupos próprios.
+
 ## Registo de submissões
 
 | # | Data | Modelo | Validação | Kaggle |
@@ -344,6 +376,11 @@ Referência: ordinal XGB 5 sementes + regressor = **0,5051** (notebook, secção
 | 5 | 27/10/2026 | XGBoost + regressor HGB (limiar 0,35) + correção | 0,489 | 0,48 |
 | 6 | 27/10/2026 | Ordinal Frank & Hall (XGBoost, 5 sementes × 300) + regressor HGB (limiar 0,35) + correção | 0,506 | 0,49 |
 | 7 | 28/10/2026 | Média de 3 ordinais (XGB ×5 + LGBM ×4 + HGB ×2) + mediana se confiança < 0,40 + correção (script fora do notebook) | 0,509 | **0,51** |
+| 11 (Rui) | 04/11/2026 | 4 famílias ordinais com etiquetas substituídas (relabel) — fuga de informação | 0,546 (inflacionada) | 0,48 |
+| 12 (Rui) | dez. 2026 | ½ sub. 7 + ½ TabPFN | 0,514 | [a confirmar] < sub. 7 |
+| 13 (Rui) | dez. 2026 | ⅓ sub. 7 + ⅓ TabPFN + ⅓ ordinal com 12 features novas | 0,517 | [a confirmar] < sub. 7 |
+
+As submissões 8–10 do Rui são candidatos locais (a confirmar no Kaggle se a 9 e a 10 chegaram a ser submetidas). Os ficheiros das submissões do Rui estão no ramo `origin/gpu`, pasta `submissions/`.
 
 **Nota sobre a submissão 4:** validação 0,475 (melhor que a sub. 3, 0,467) mas Kaggle 0,45 (sub. 3: 0,46). A diferença de 0,01 está dentro da incerteza da tabela pública do Kaggle, calculada só sobre parte das 3655 pessoas do teste (o desvio padrão entre partes da nossa validação, com ~2190 pessoas cada, já é ~0,007). A escolha do modelo final baseia-se na validação cruzada (10 962 pessoas), mais fiável do que a tabela pública; escolher pela tabela pública arrisca *overfitting* a essa amostra.
 
@@ -356,3 +393,6 @@ Referência: ordinal XGB 5 sementes + regressor = **0,5051** (notebook, secção
 3. Modelos diferentes reagem de forma diferente às mesmas features: contagens ajudam modelos lineares, não árvores; limites que combinam várias colunas (idade mínima) ajudam o GB.
 4. Regras lógicas (idade mínima) renderam mais do que a otimização de hiperparâmetros na Logística.
 5. A partir de ~0,474 as diferenças entre variantes ficam abaixo do ruído da validação (±0,006).
+6. O maior salto de todo o projeto foi a formulação ordinal (+0,024 sobre o XGBoost de 16 classes, NB3 secção 7.4).
+7. Tudo o que usa o alvo (escolher linhas, mudar etiquetas, escolher features) tem de ser decidido dentro de cada parte da validação. A sub. 11 do Rui (0,546 → 0,48) mostra o que acontece quando não é.
+8. A tabela pública do Kaggle (~1 100 pessoas, ±0,016) não distingue modelos que diferem menos de ~0,02. A escolha final baseia-se na validação cruzada.
