@@ -25,11 +25,11 @@ Faixas: 0 = 15-17, 1 = 18-19, 2 = 20-24, …, 9 = 55-59, 10 = 60-64, …, 15 = 8
 
 | Submissão | O que é | Validação | Kaggle (público) | Estado |
 |---|---|---|---|---|
-| sub09 | Ordinal (5 sementes) + mediana, treinado sem os 10% de pessoas "mais duvidosas" | — | [a confirmar se foi submetida] | Retirada (ver secção 3) |
-| sub10 | Ordinal com as etiquetas dos 15% "mais duvidosos" substituídas | 0,5364 (inflacionado) | [a confirmar se foi submetida] | Retirada (ver secção 3) |
+| sub09 | Ordinal (5 sementes) + mediana, treinado sem os 10% de pessoas "mais duvidosas" | — | Não submetida | Retirada (ver secção 3) |
+| sub10 | Ordinal com as etiquetas dos 15% "mais duvidosos" substituídas | 0,5364 (inflacionado) | Não submetida | Retirada (ver secção 3) |
 | **sub11** | Média de 4 famílias com etiquetas substituídas | 0,546 (inflacionado) | **0,48** | **Retirada:** foi esta submissão que revelou a fuga de informação |
-| **sub12** | 50% sub07 + 50% TabPFN | **0,5143** (ganha nas 5 partes) | Não superou a sub07 [valor a confirmar] | Não adotada |
-| **sub13** | ⅓ sub07 + ⅓ TabPFN + ⅓ ordinal com 12 features novas | **0,5171** (ganha nas 5 partes) | Não superou a sub07 [valor a confirmar] | Não adotada |
+| **sub12** | 50% sub07 + 50% TabPFN | **0,5143** (ganha nas 5 partes) | 0,50 (abaixo da sub07, 0,51) | Não adotada |
+| **sub13** | ⅓ sub07 + ⅓ TabPFN + ⅓ ordinal com 12 features novas | **0,5171** (ganha nas 5 partes) | 0,50 (abaixo da sub07, 0,51) | Não adotada |
 
 Os ficheiros `sub05_combined`, `sub06_xgb`, `sub07_frank_hall`, `sub07b`, `sub08`, `sub02b` e `teste_rui` do ramo são candidatos locais, nunca submetidos. Atenção: `sub07_frank_hall.csv` (do Rui) **não** é a nossa sub07 (`sub07_ordinal_3modelos_mediana.csv`).
 
@@ -80,7 +80,7 @@ O commit `0b83faa` do `main` ("0.59", outubro) teve o mesmo problema: uma limpez
 - **Porque ajuda:** o TabPFN sozinho é pior, mas erra **em pessoas diferentes** das que os modelos de árvores erram: no teste do Rui, o TabPFN e o XGBoost só davam a mesma previsão em cerca de 60% das pessoas. Na média, os erros compensam-se em parte.
 - **Intervalo de confiança** (bootstrap) da diferença sub13 − sub07: [+0,003; +0,014]. O ganho na validação é real.
 - **As 12 features novas** (rácios do agregado, idade da última gravidez + 15, gravidade da falta de autonomia, doenças por década de vida…) foram escolhidas entre 9 combinações. O ganho delas é por isso ligeiramente otimista. Sozinhas não ajudam; só ajudam na mistura com o TabPFN.
-- **No Kaggle**, nem a sub12 nem a sub13 superaram a sub07. Com cerca de 1 100 pessoas na tabela pública, o ruído é de ±0,016. Um ganho de +0,008 não se consegue ver lá, nem para o bem nem para o mal.
+- **No Kaggle**, a sub12 e a sub13 deram ambas 0,50, contra 0,51 da sub07. Com cerca de 1 100 pessoas na tabela pública, o ruído é de ±0,016. Um ganho de +0,008 não se consegue ver lá, nem para o bem nem para o mal.
 - **Decisão do grupo:** o modelo final continua a ser a **sub07**. Tem um ganho na validação de apenas +0,008, não confirmado no Kaggle, e foi construída só com técnicas das aulas e reproduzível nos nossos notebooks. A sub13 é apresentada no relatório como a melhor experiência não adotada.
 
 ---

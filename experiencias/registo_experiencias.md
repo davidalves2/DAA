@@ -359,7 +359,7 @@ Ideias tiradas dos resumos das aulas que ainda não tinham sido testadas (nem po
 
 O resumo completo de todas as experiências do ramo do Rui (`rui-1` e `gpu`, cerca de 100 experiências) está em **`experiencias/experiencias_rui.md`**. O essencial:
 
-- **Sub. 12 e 13 (TabPFN):** a mistura da sub. 7 com o TabPFN (uma rede pré-treinada, fora das aulas) e com um ordinal com 12 features novas dá **0,5171** na validação (+0,008 sobre a sub. 7, ganha nas 5 partes, intervalo de confiança [+0,003; +0,014]). Recalculado por nós com as previsões guardadas pelo Rui. **No Kaggle não superou a sub. 7.** Como o ganho é metade do ruído da tabela pública (±0,016, secção 22a), o Kaggle não o confirma nem o desmente. **Não adotada:** o modelo final continua a ser a sub. 7 (só técnicas das aulas, reproduzível nos nossos notebooks).
+- **Sub. 12 e 13 (TabPFN):** a mistura da sub. 7 com o TabPFN (uma rede pré-treinada, fora das aulas) e com um ordinal com 12 features novas dá **0,5171** na validação (+0,008 sobre a sub. 7, ganha nas 5 partes, intervalo de confiança [+0,003; +0,014]). Recalculado por nós com as previsões guardadas pelo Rui. **No Kaggle, as duas deram 0,50, contra 0,51 da sub. 7.** Como o ganho é metade do ruído da tabela pública (±0,016, secção 22a), o Kaggle não o confirma nem o desmente. **Não adotada:** o modelo final continua a ser a sub. 7 (só técnicas das aulas, reproduzível nos nossos notebooks).
 - **Fuga de informação do relabel** (sub. 11 = 0,48 no Kaggle contra 0,546 na validação): escolher as pessoas "duvidosas" com o treino todo contamina a validação. Tudo o que usa o alvo tem de ser decidido dentro de cada parte.
 - **Procuras automáticas** (algoritmo genético, PSO, *simulated annealing*, *bandits*): os ganhos encontrados dentro da procura desaparecem em dados novos.
 - **Redes neuronais** (0,41–0,43), *stacking*, CatBoost, *target encoding*, +170 features: nada melhora a média de 3 ordinais.
@@ -374,13 +374,13 @@ O resumo completo de todas as experiências do ramo do Rui (`rui-1` e `gpu`, cer
 | 3 | 26/10/2026 | Gradient Boosting (por defeito) + correção, dados v3 | 0,467 | 0,46 |
 | 4 | 26/10/2026 | Gradient Boosting otimizado + correção, dados finais | 0,475 | 0,45 |
 | 5 | 27/10/2026 | XGBoost + regressor HGB (limiar 0,35) + correção | 0,489 | 0,48 |
-| 6 | 27/10/2026 | Ordinal Frank & Hall (XGBoost, 5 sementes × 300) + regressor HGB (limiar 0,35) + correção | 0,506 | 0,49 |
+| 6 | 27/10/2026 | Ordinal Frank & Hall (XGBoost, 5 sementes × 300) + regressor HGB (limiar 0,35) + correção | 0,506 (script; 0,505 no notebook, secção 7.5) | 0,49 |
 | 7 | 28/10/2026 | Média de 3 ordinais (XGB ×5 + LGBM ×4 + HGB ×2) + mediana se confiança < 0,40 + correção (script fora do notebook) | 0,509 | **0,51** |
 | 11 (Rui) | 04/11/2026 | 4 famílias ordinais com etiquetas substituídas (relabel) — fuga de informação | 0,546 (inflacionada) | 0,48 |
-| 12 (Rui) | dez. 2026 | ½ sub. 7 + ½ TabPFN | 0,514 | [a confirmar] < sub. 7 |
-| 13 (Rui) | dez. 2026 | ⅓ sub. 7 + ⅓ TabPFN + ⅓ ordinal com 12 features novas | 0,517 | [a confirmar] < sub. 7 |
+| 12 (Rui) | dez. 2026 | ½ sub. 7 + ½ TabPFN | 0,514 | 0,50 |
+| 13 (Rui) | dez. 2026 | ⅓ sub. 7 + ⅓ TabPFN + ⅓ ordinal com 12 features novas | 0,517 | 0,50 |
 
-As submissões 8–10 do Rui são candidatos locais (a confirmar no Kaggle se a 9 e a 10 chegaram a ser submetidas). Os ficheiros das submissões do Rui estão no ramo `origin/gpu`, pasta `submissions/`.
+As submissões 8–10 do Rui ficaram como candidatos locais e não foram submetidas ao Kaggle. Os ficheiros das submissões do Rui estão no ramo `origin/gpu`, pasta `submissions/`.
 
 **Nota sobre a submissão 4:** validação 0,475 (melhor que a sub. 3, 0,467) mas Kaggle 0,45 (sub. 3: 0,46). A diferença de 0,01 está dentro da incerteza da tabela pública do Kaggle, calculada só sobre parte das 3655 pessoas do teste (o desvio padrão entre partes da nossa validação, com ~2190 pessoas cada, já é ~0,007). A escolha do modelo final baseia-se na validação cruzada (10 962 pessoas), mais fiável do que a tabela pública; escolher pela tabela pública arrisca *overfitting* a essa amostra.
 
