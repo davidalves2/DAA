@@ -4,3 +4,6 @@ __pycache__/
 .vscode/
 .DS_Store
 data/*.csv
+# Caches das previsões fora da amostra: versionadas para que todos obtenham os mesmos resultados
+!data/previsoes_oof_nb04.csv
+!data/oof_ordinal_lgbm_hgb.csv

@@ -37,7 +37,7 @@ Os notebooks correm **por ordem, de cima a baixo** ("Run All"), a partir da past
 | 3 | `*_nb02.csv`, `example_submission_10.csv` | `oof_ordinal_lgbm_hgb.csv` (cache), `submissions/sub04_…csv` e `submissions/sub07_…csv` | 30 min |
 | 4 | `*_nb02.csv`, `train_nb01.csv` | `previsoes_oof_nb04.csv` (cache), `anomalias_nb04.csv` | 2 min com a cache (mais ~5 min sem ela) |
 
-- **Caches:** o Notebook 3 (secção 7.7) e o Notebook 4 (secção 2) guardam previsões fora da amostra em CSV e reutilizam-nas se existirem. Para recalcular tudo de raiz, basta apagar esses ficheiros.
+- **Caches:** o Notebook 3 (secção 7.7) e o Notebook 4 (secção 2) guardam previsões fora da amostra em CSV (`oof_ordinal_lgbm_hgb.csv` e `previsoes_oof_nb04.csv`) e reutilizam-nas se existirem. Estes dois ficheiros estão incluídos no repositório: são eles que garantem que os números escritos nos notebooks (ex.: Macro F1 0,5051 e 51 anomalias no Notebook 4) se reproduzem exatamente. Recalculados noutro computador, com versões diferentes das bibliotecas (sobretudo `xgboost`, `lightgbm` e `scikit-learn`), os modelos dão probabilidades ligeiramente diferentes, e os resultados mudam um pouco (ex.: 46 anomalias em vez de 51). Para recalcular tudo de raiz, basta apagar esses ficheiros; com as versões de `requirements.txt`, o resultado é idêntico.
 - **Submissões:** a secção 6 do Notebook 3 gera a sub. 4 e a secção 7.8 gera a **sub. 7 (modelo final)**. As sub. 1–3, 5 e 6 foram geradas em versões anteriores do notebook e são descritas em markdown. A secção 7.8 confirma que a reexecução reproduz as 3 655 previsões da sub. 7.
 
 ## Dados
