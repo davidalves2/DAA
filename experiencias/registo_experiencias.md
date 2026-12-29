@@ -365,6 +365,67 @@ O resumo completo de todas as experiências do ramo do Rui (`rui-1` e `gpu`, cer
 - **Redes neuronais** (0,41–0,43), *stacking*, CatBoost, *target encoding*, +170 features: nada melhora a média de 3 ordinais.
 - **Clustering** (NB06 do Rui) → integrado no **NB4, secção 5.3**: KMeans sem o alvo, ARI 0,08–0,11 para k = 2…16 (os grupos não coincidem com as faixas); com k = 2 separa quase exatamente os 55 anos (98,1% vs. 13,8% de pessoas com 55+); com k = 16 só as pontas (15-17, 85+) formam grupos próprios.
 
+## 24. Testes complementares para o relatório — 29/12/2026
+
+Propostos pela Mariana. Não alteram o modelo final, por isso ficam fora dos notebooks. Script: `experiencias/scripts/testes_relatorio.py`. As partes b) e c) usam as previsões guardadas em `data/` e dão o mesmo resultado em qualquer computador; a a) treina modelos e pode variar ligeiramente com outras versões das bibliotecas.
+
+**a) Quanto depende o modelo do corte dos 55 anos?** Gradient Boosting do Notebook 3 (secção 6), sem a correção pela idade mínima. O bloco dos 55 são as 17 perguntas feitas só a partir dessa idade (`HA1A`–`HA1G`, `HA2`, `HA3`, `PC1A`–`PC1E`, `PC2`, `PC3`, `IN15`), retiradas com as 2 features que as resumem (`N_DIFICULDADES`, `N_NAO_APLICAVEL`).
+
+| Features usadas | Nº | Macro F1 | Acerto exato | A ≤ 1 faixa | Erros ≥ 3 faixas | Erros que cruzam os 55 |
+|---|---|---|---|---|---|---|
+| Todas | 339 | 0,474 | 47,9% | 84,8% | 486 | 4 |
+| Sem o bloco dos 55 | 320 | 0,437 | 43,0% | 82,0% | 655 | 617 |
+| Sem o bloco dos 55 nem a idade mínima | 318 | 0,439 | 43,1% | 82,1% | 644 | 626 |
+
+- Sem o bloco, o Macro F1 desce 0,038 e os erros que cruzam os 55 anos passam de 4 para 617. O bloco é o que torna esse corte quase perfeito.
+- O modelo continua a funcionar sem ele (0,437): a maior parte da informação sobre a idade está nas outras respostas.
+- Retirar também a `IDADE_MINIMA` e a `FAIXA_MINIMA` não muda nada (+0,002, dentro do ruído).
+- O teste foi feito com o Gradient Boosting e não com o modelo final (165 modelos). Indica a ordem de grandeza, não o valor exato para a sub. 7.
+
+**b) O limiar de 5% das anomalias (Notebook 4, secção 4.2) é razoável?**
+
+| Limiar de `P_DECLARADA` | Pessoas | % do treino | Das quais com erro ≥ 3 faixas |
+|---|---|---|---|
+| 1% | 10 | 0,09% | 8 |
+| 2,5% | 14 | 0,13% | 10 |
+| **5% (usado)** | **36** | **0,33%** | **26** |
+| 10% | 74 | 0,68% | 53 |
+
+- O número de pessoas depende do limiar, mas é sempre inferior a 1% do treino. A conclusão (perfis anómalos são muito raros) não depende da escolha.
+
+**c) O que faz a correção pela idade mínima no modelo final (sub. 7)?** Mesmos limiares de confiança nas duas versões.
+
+| Versão | Macro F1 | Acerto exato | Erros ≥ 3 faixas |
+|---|---|---|---|
+| Sem correção | 0,5084 | 50,14% | 226 |
+| Com correção (sub. 7) | 0,5089 | 50,18% | 227 |
+
+- Só altera 10 das 10 962 previsões: 6 passam a estar certas, 1 passa a estar errada e 3 continuam erradas. O ganho (+0,0005) está dentro do ruído.
+- Mantém-se por coerência lógica (a previsão nunca contradiz uma idade que a pessoa declarou), e não pelo ganho.
+
+## 25. Seleção de features por correlação — 29/12/2026
+
+**Pergunta:** compensa retirar features pouco correlacionadas com a idade, ou muito correlacionadas entre si? No Notebook 2 só foram retiradas as quase constantes (70) e as duplicadas (6). Script: `experiencias/scripts/exp_selecao_correlacao.py`.
+
+**Como foi feito:** partimos das 339 features finais, com o modelo e a validação da secção 7 do Notebook 2 (Gradient Boosting, 5 partes, sem a correção pela idade mínima). Usámos a correlação de Spearman em valor absoluto (|ρ|). A seleção foi calculada só com o treino de cada parte, por isso o nº de features varia um pouco entre partes. Nos pares com |ρ| ≥ 0,90, fica a feature mais correlacionada com a idade.
+
+| Features retiradas | Features que ficam | Macro F1 | Desvio padrão | Diferença | Partes em que melhora |
+|---|---|---|---|---|---|
+| **Nenhuma (referência)** | **339** | **0,4742** | 0,0073 | — | — |
+| \|ρ\| com a idade < 0,01 | 320–322 | 0,4647 | 0,0032 | −0,009 | 1/5 |
+| \|ρ\| com a idade < 0,05 | 270–279 | 0,4545 | 0,0082 | −0,020 | 0/5 |
+| \|ρ\| com a idade < 0,10 | 210–213 | 0,4394 | 0,0060 | −0,035 | 0/5 |
+| \|ρ\| com a idade < 0,15 | 152–153 | 0,4402 | 0,0058 | −0,034 | 0/5 |
+| \|ρ\| entre features ≥ 0,90 | 278–279 | 0,4628 | 0,0048 | −0,011 | 0/5 |
+| \|ρ\| com a idade < 0,05 e entre features ≥ 0,90 | 221–227 | 0,4522 | 0,0094 | −0,022 | 0/5 |
+
+- **Nenhum filtro melhora o modelo.** Mantêm-se as 339 features.
+- **Correlação baixa com a idade não significa feature inútil.** O Spearman só mede relações que sobem ou descem sempre. Por exemplo, a % de casados sobe até aos 65-69 anos e depois desce (Notebook 4, secção 5.1): `MARSTALEGAL_Casado` fica abaixo de 0,15 e seria retirada. O mesmo acontece à `IDADE_MINIMA` com o limiar de 0,05. As árvores aproveitam estas relações e as combinações entre variáveis.
+- **Features muito correlacionadas entre si não são iguais.** Muitas destas correlações vêm do "Não aplicável" partilhado (ex.: `PC1A`–`PC1D` e `IN15`, só perguntadas a partir dos 55 anos). Entre quem respondeu, cada pergunta traz informação própria, que se perde ao retirá-la.
+- **Cautela:** as quedas de cerca de 0,01 (limiar de 0,01 e filtro de 0,90) são da ordem do ruído da validação. Mostram que não há ganho, mas não medem bem o tamanho da perda. As de 0,05 para cima são claras.
+- **Limitação:** o teste foi feito com o Gradient Boosting, não com o modelo final (165 modelos).
+- **Ligação ao trabalho do Rui:** o Rui já tinha testado um filtro de 0,90 entre features, noutra base e em conjunto com a remoção de 7 pessoas, também sem ganho consistente (`experiencias_rui.md`, secção 5). O mínimo de correlação com a idade ainda não tinha sido testado.
+
 ## Registo de submissões
 
 | # | Data | Modelo | Validação | Kaggle |
