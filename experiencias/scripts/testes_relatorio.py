@@ -48,9 +48,7 @@ def resumo(nome, prev, n_features=None):
     return linha
 
 
-# ---------------------------------------------------------------------------------------------
 # a) Dependência do corte dos 55 anos (Gradient Boosting da secção 7 do Notebook 2, sem correção)
-# ---------------------------------------------------------------------------------------------
 BLOCO_55 = [c for c in X.columns if c.startswith(('HA1', 'HA2', 'HA3', 'PC'))] + ['IN15']
 DERIVADAS_55 = ['N_DIFICULDADES', 'N_NAO_APLICAVEL']          # features do Notebook 2 que resumem o bloco
 IDADE = ['IDADE_MINIMA', 'FAIXA_MINIMA']
@@ -73,9 +71,7 @@ for nome, dados in conjuntos.items():
 print(f'a) Dependência do corte dos 55 anos (Gradient Boosting, sem correção; {time.time() - inicio:.0f} s)')
 print(pd.DataFrame(linhas).round(4).to_string(index=False))
 
-# ---------------------------------------------------------------------------------------------
 # b) Sensibilidade do limiar de anomalias (Notebook 4, secção 4.2)
-# ---------------------------------------------------------------------------------------------
 oof = pd.read_csv(os.path.join(DATA_DIR, 'previsoes_oof_nb04.csv'), index_col='PID').loc[X.index]
 proba = oof[[f'P_{k}' for k in range(16)]].values
 real = oof['REAL'].values
@@ -90,9 +86,7 @@ print('\nb) Sensibilidade do limiar de anomalias (modelo da secção 2 do Notebo
 print(pd.DataFrame(linhas).round(3).to_string(index=False))
 assert linhas[2]['Pessoas'] == 37                               # o valor do Notebook 4
 
-# ---------------------------------------------------------------------------------------------
 # c) Efeito da correção pela idade mínima no modelo final (submissão 14)
-# ---------------------------------------------------------------------------------------------
 oof_ord = pd.read_csv(os.path.join(DATA_DIR, 'oof_ordinal_lgbm_hgb.csv'), index_col='PID').loc[X.index]
 proba_3 = (proba + oof_ord[[f'LightGBM_{k}' for k in range(16)]].values
            + oof_ord[[f'HGB_{k}' for k in range(16)]].values) / 3

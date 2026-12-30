@@ -65,7 +65,7 @@ def relatorio(nome, prev, ref=None):
     print(txt, flush=True)
 
 
-# --- Referência: submissão 7 (probabilidades fora da amostra guardadas pelos Notebooks 3 e 4) ---
+# Referência: submissão 7 (probabilidades fora da amostra guardadas pelos Notebooks 3 e 4)
 oof = pd.read_csv(os.path.join(DATA_DIR, 'previsoes_oof_nb04.csv'), index_col='PID')
 oof.index = oof.index.astype(int)
 p_xgb = oof.loc[X.index, [f'P_{k}' for k in range(16)]].values
@@ -76,7 +76,7 @@ p3 = (p_xgb + p_lgbm + p_hgb) / 3
 ref = aninhado(p3)
 relatorio('Referência sub07 (média dos 3 + mediana)', ref)
 
-# --- a) Ruído da tabela pública: 30% do teste ~ 1097 pessoas ---
+# a) Ruído da tabela pública: 30% do teste ~ 1097 pessoas
 rng = np.random.default_rng(0)
 amostras = [f1_score(y.values[i], ref[i], average='macro')
             for i in (rng.choice(len(y), 1097, replace=False) for _ in range(2000))]
@@ -86,7 +86,7 @@ print(f'\nRuído da tabela pública (subamostras de 1097): média {np.mean(amost
 print(f'P(público >= 0,52 com o mesmo modelo) = {np.mean(np.array(amostras) >= 0.515):.2f} (arredondado a 0,52)\n')
 
 
-# --- b) Modelos de outra família (16 faixas diretas) ---
+# b) Modelos de outra família (16 faixas diretas)
 def oof_modelo(criar, pesos=True):
     p = np.zeros((len(y), 16))
     t0 = time.time()
@@ -117,7 +117,7 @@ for w in [0.1, 0.2]:
     relatorio(f'sub07 + Logística + MLP (peso {w} cada)', aninhado((1 - 2 * w) * p3 + w * p_log + w * p_mlp), ref)
 
 
-# --- c) Isolation Forest como feature (score calculado só com o treino de cada parte) ---
+# c) Isolation Forest como feature (score calculado só com o treino de cada parte)
 def ordinal_xgb(Xtr, ytr, Xva, s):
     pesos = compute_sample_weight('balanced', ytr)
     acima = np.zeros((len(Xva), 15))

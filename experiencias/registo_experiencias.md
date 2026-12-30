@@ -1,7 +1,7 @@
 # Registo de Experiências — DAA 2026/2027 (Previsão de AGE_RANGE)
 
 Registo de todas as experiências, resultados e conclusões, para justificar as decisões no relatório.
-**Métrica:** Macro F1. **Validação:** `StratifiedKFold(n_splits=5, shuffle=True, random_state=42)`, sempre as mesmas 5 partes.
+**Métrica:** Macro F1. Validação: `StratifiedKFold(n_splits=5, shuffle=True, random_state=42)`, sempre as mesmas 5 partes.
 Os valores "validação" são médias das 5 partes (`cross_val_score`) salvo indicação de "agregado" (`cross_val_predict` + `f1_score` sobre todas as previsões).
 
 ---
@@ -25,7 +25,7 @@ Os valores "validação" são médias das 5 partes (`cross_val_score`) salvo ind
 | Macro F1 | 0,3065 | 0,3729 | **0,4073** | 0,4011 | 0,3933 | 0,3800 | 0,3688 |
 
 - Profundidade baixa → *underfitting*; alta → *overfitting*. Ótimo em 8 (desvio padrão 0,006).
-- **Repetido com os dados finais (Notebook 3 limpo, secção 2):** 4: 0,3090 | 6: 0,3806 | **8: 0,4044 (± 0,013)** | 10: 0,3996 | 12: 0,3910 | 15: 0,3780 | None: 0,3697. Mesmo padrão; o pré-processamento final não altera a árvore.
+- **Repetido com os dados finais (Notebook 3, secção 2):** 4: 0,3090 | 6: 0,3806 | 8: 0,4044 (± 0,013) | 10: 0,3996 | 12: 0,3910 | 15: 0,3780 | None: 0,3697. Mesmo padrão; o pré-processamento final não altera a árvore.
 - **Submissão 1 → Kaggle 0,40** (validação 0,407: a validação é fiável).
 
 ## 2. Seleção de features (Notebook 2)
@@ -33,7 +33,7 @@ Os valores "validação" são médias das 5 partes (`cross_val_score`) salvo ind
 - Regra: remover colunas cujo valor mais frequente ocorre em ≥ 99% das linhas (70) + colunas duplicadas (6). 409 → 333 colunas.
 - Duplicadas: `NUTS2_AG_Algarve/Norte/RA Açores/RA Madeira` (= `REGION`), `JOBISCO_COD_Não aplicável`, `LOCNACE_COD_Não aplicável`.
 - Árvore: 0,4073 → 0,4065 (igual, dentro do ruído).
-- Gradient Boosting (ver secção 12): 0,4625 → 0,4688 (**ajuda**).
+- Gradient Boosting (ver secção 12): 0,4625 → 0,4688 (ajuda).
 
 ## 3. Novas features — contagens e IMC (Notebook 2)
 
@@ -46,7 +46,7 @@ Os valores "validação" são médias das 5 partes (`cross_val_score`) salvo ind
 | `N_NAO_APLICAVEL` | −0,46 | 0,4070 |
 | Todas | — | 0,3993 |
 
-- Fortemente relacionadas com a idade, mas **não ajudam a árvore** (informação já disponível nas colunas originais; árvore única instável).
+- Fortemente relacionadas com a idade, mas não ajudam a árvore (informação já disponível nas colunas originais; árvore única instável).
 - **Ajudam a Logística:** 0,4141 (v1) → 0,4260 (v2).
 - Gradient Boosting: 0,4688 → 0,4663 (sem ganho; o GB aproxima contagens sozinho).
 
@@ -56,7 +56,7 @@ Grelha: `criterion` {gini, entropy} × `max_depth` {6, 8, 10, 12} × `min_sample
 
 - Melhor: gini, max_depth=8, min_samples_leaf=10 → 0,4028. Top 10 entre 0,398 e 0,403 (desvios 0,008–0,017).
 - Mesmos parâmetros com v1 → 0,4110.
-- **Conclusão:** a árvore estabiliza em ~0,40; os hiperparâmetros quase não importam; árvore única instável. **Não adotado.**
+- **Conclusão:** a árvore estabiliza em ~0,40; os hiperparâmetros quase não importam; árvore única instável. Não adotado.
 
 ## 5. Regressão Logística (dados v2)
 
@@ -72,20 +72,20 @@ Grelha: `criterion` {gini, entropy} × `max_depth` {6, 8, 10, 12} × `min_sample
 ## 6. Dois modelos especializados (corte dos 55 anos via `HA1A`)
 
 - Treino: 4877 jovens / 6085 seniores; teste: 1626 / 2029.
-- Logística: dois modelos 0,4284 ± 0,0099 vs. um modelo 0,4260 → **sem ganho claro. Não adotado.**
+- Logística: dois modelos 0,4284 ± 0,0099 vs. um modelo 0,4260 → sem ganho claro. Não adotado.
 - Explicação (confirmada na secção 7): o modelo único só punha 10 pessoas do lado errado dos 55.
 
 ## 7. Análise de erros (Logística, dados v2, agregado)
 
-- Acerto exato 43,3%; erro de 1 faixa 37,9%; 2 faixas 12,5%; ≥3 faixas 6,2% → **81% a no máximo uma faixa**.
+- Acerto exato 43,3%; erro de 1 faixa 37,9%; 2 faixas 12,5%; ≥3 faixas 6,2% → 81% a no máximo uma faixa.
 - Erros que cruzam os 55 anos: 10 pessoas (0,1%).
 - F1 por faixa: 15-17 0,723 | 18-19 0,317 | 20-24 0,462 | 25-29 0,371 | 30-34 0,251 | 35-39 0,350 | 40-44 0,339 | 45-49 0,375 | 50-54 0,634 | 55-59 0,631 | 60-64 0,569 | 65-69 0,413 | 70-74 0,318 | 75-79 0,262 | 80-84 0,330 | 85+ 0,481.
 - Faixas junto a fronteiras (15-17, 50-54, 55-59) são fáceis; faixas intermédias de cada grupo são difíceis; 65+ com erros mais dispersos.
 
-### 7b. Análise de erros do modelo final (GB otimizado + correção, dados finais, agregado) — Notebook 3 limpo, secção 5
+### 7b. Análise de erros do Gradient Boosting (GB otimizado + correção, dados finais, agregado) — Notebook 3, secção 5
 
-- Macro F1 agregado: **0,4752**.
-- Acerto exato 47,9% (Logística: 43,3%); erro de 1 faixa 37,0%; 2 faixas 10,7%; ≥3 faixas 4,4% (Logística: 6,2%) → **84,9% a no máximo uma faixa** (Logística: 81,2%).
+- Macro F1 agregado: 0,4752.
+- Acerto exato 47,9% (Logística: 43,3%); erro de 1 faixa 37,0%; 2 faixas 10,7%; ≥3 faixas 4,4% (Logística: 6,2%) → 84,9% a no máximo uma faixa (Logística: 81,2%).
 - Erros que cruzam os 55 anos: 5 pessoas (Logística: 10).
 - F1 por faixa (GB | Logística): 15-17 0,855 | 0,723 · 18-19 0,371 | 0,317 · 20-24 0,593 | 0,462 · 25-29 0,400 | 0,371 · 30-34 0,299 | 0,251 · 35-39 0,369 | 0,350 · 40-44 0,345 | 0,339 · 45-49 0,397 | 0,375 · 50-54 0,658 | 0,634 · 55-59 0,679 | 0,631 · 60-64 0,648 | 0,569 · 65-69 0,533 | 0,413 · 70-74 0,345 | 0,318 · 75-79 0,266 | 0,262 · 80-84 0,355 | 0,330 · 85+ 0,489 | 0,481.
 - O GB melhora todas as faixas; maiores ganhos em 15-17, 20-24, 65-69 e 60-64. As mais difíceis continuam a ser 75-79 (0,27) e 30-34 (0,30).
@@ -109,15 +109,15 @@ Validação: % de casos em que o valor ultrapassa o limite superior da faixa da 
 - `IDADE_MINIMA` = máximo das aceites (15 se nenhuma); `FAIXA_MINIMA` = faixa correspondente.
 - 48,1% das pessoas com idade mínima informativa; 4 casos com faixa mínima acima da real (anomalias → Notebook 4).
 - Como feature na Logística: 0,4260 → 0,4266 (residual).
-- Como feature no Gradient Boosting: 0,4663 → **0,4742** (o maior ganho de uma feature no GB; o GB não consegue calcular o máximo entre várias colunas).
+- Como feature no Gradient Boosting: 0,4663 → 0,4742 (o maior ganho de uma feature no GB; o GB não consegue calcular o máximo entre várias colunas).
 
 ## 9. Correção pela idade mínima (pós-previsão)
 
 Regra: `previsão = max(previsão, FAIXA_MINIMA)`.
 
-- Logística (agregado): 141 previsões impossíveis (1,3%); 0,4272 → **0,4362** (+0,009).
+- Logística (agregado): 141 previsões impossíveis (1,3%); 0,4272 → 0,4362 (+0,009).
 - Gradient Boosting: +0,0002 (o GB já aprende estes limites).
-- Mantida no modelo final por ser inofensiva e garantir previsões coerentes.
+- Mantida porque não piora nada e garante previsões coerentes.
 
 ## 10. Comparação de modelos (dados v3, agregado)
 
@@ -131,7 +131,7 @@ Regra: `previsão = max(previsão, FAIXA_MINIMA)`.
 | KNN (k=15) | 0,2939 | 0,3062 | 0,8 |
 | Naive Bayes (Gaussiano) | 0,2726 | 0,2808 | 0,3 |
 
-- **Repetido no Notebook 3 limpo (dados finais):** valores idênticos (árvore depth 8 sem leaf: 0,4071 / 0,4116). Previsões impossíveis corrigidas por modelo: GB 7 | RF 30 | Logística 141 | SVM 113 | Árvore 74 | KNN 240 | Naive Bayes 165.
+- **Repetido no Notebook 3 (dados finais):** valores idênticos (árvore depth 8 sem leaf: 0,4071 / 0,4116). Previsões impossíveis corrigidas por modelo: GB 7 | RF 30 | Logística 141 | SVM 113 | Árvore 74 | KNN 240 | Naive Bayes 165.
 - Conjuntos de árvores > árvore única (reduzem instabilidade).
 - KNN: todas as 340 variáveis pesam igual na distância. Naive Bayes: pressuposto de independência violado (variáveis redundantes).
 - **Submissão 3 (GB por defeito + correção) → Kaggle 0,46** (validação 0,467).
@@ -147,7 +147,7 @@ Base: `HistGradientBoostingClassifier(max_iter=500, early_stopping=True, validat
 
 **Pesquisa 2 — refinada** (15 combinações, 9,2 min) — learning_rate {0,03; 0,05; 0,07} × max_leaf_nodes {7, 10, 15, 20} × min_samples_leaf {20, 40} × l2 {1, 5, 10}.
 
-- Melhor: 0,4747 (lr 0,03, 15 folhas, leaf 40, l2 1) → **igual (dentro do ruído). Não adotado**; mantém-se a configuração da pesquisa 1.
+- Melhor: 0,4747 (lr 0,03, 15 folhas, leaf 40, l2 1) → igual (dentro do ruído). Não adotado; mantém-se a configuração da pesquisa 1.
 
 ## 12. Contributo de cada etapa dos dados para o Gradient Boosting
 
@@ -161,40 +161,40 @@ Mesmos hiperparâmetros (pesquisa 1).
 | + idade mínima (**dados finais**) | 339 | **0,4742** | 0,0073 |
 | (seleção + idade mínima, sem contagens) | 335 | 0,4705 | — |
 
-- Confirmado na versão limpa do Notebook 2 (secção 7), com os mesmos valores.
+- Confirmado no Notebook 2 (secção 7), com os mesmos valores.
 - Diferenças da ordem do desvio padrão (0,004–0,009): tendências, não certezas.
 
 **Organização final dos dados:** `train_nb01.csv` → Notebook 2 → `train_nb02.csv` (339 features + alvo). As versões intermédias v2/v3 foram eliminadas; as submissões 1–3 foram feitas com essas versões anteriores.
 
 ## 13. Votação suave (GB + Random Forest + Logística, agregado)
 
-- GB otimizado sozinho: 0,4752 | Votação: 0,4717 → **pior. Não adotado** (os modelos mais fracos degradam o melhor).
+- GB otimizado sozinho: 0,4752 | Votação: 0,4717 → pior. Não adotado (os modelos mais fracos degradam o melhor).
 
 ## 14. Idade mínima alargada (escolaridade e tipo de agregado)
 
 - `HATLEVEL` → idade mínima de conclusão {Secundário 17, Pós-sec. 18, CTeSP 19, Licenciatura 20, Mestrado 22, Doutoramento 25}: 3693 com valor, 4 violações (0,1%).
 - `HHTYPE` "filhos ≥ 25 anos" → 25: 1086 com valor, 0 violações.
 - Cobertura 48,1% → 67,1%; 8 casos com faixa mínima acima da real.
-- GB: 0,4705 → 0,4698 → **sem ganho. Não adotado** (regras de uma só coluna, que o GB já aprende).
+- GB: 0,4705 → 0,4698 → sem ganho. Não adotado (regras de uma só coluna, que o GB já aprende).
 
 ---
 
-## 15. Modelo final (Notebook 3 limpo, secção 6)
+## 15. Submissão 4: Gradient Boosting com todo o treino (Notebook 3, secção 6)
 
 - Gradient Boosting otimizado treinado com todo o treino: 156 árvores.
 - Teste: 5 previsões corrigidas pela idade mínima.
 - Distribuição das previsões no teste próxima da do treino (diferenças ≤ 1,1 pontos percentuais em todas as faixas; maior em 55-59: 9,3% → 10,4%).
 
-## 16. Experiências do colega (ramo `rui-1`, Notebooks 4–6 dele) — 27/10/2026
+## 16. Primeiras experiências do Rui (ramo `rui-1`, Notebooks 4–6) — 27/10/2026
 
-Feitas com o `HistGradientBoostingClassifier` por defeito sobre uma versão **antiga** do `train_nb02.csv` (409 colunas: sem seleção, sem novas features, sem idade mínima). Não usou XGBoost. Mesmas 5 partes (seed 42).
+Feitas com o `HistGradientBoostingClassifier` por defeito sobre uma versão antiga do `train_nb02.csv` (409 colunas: sem seleção, sem novas features, sem idade mínima). Não usou XGBoost. Mesmas 5 partes (seed 42).
 
 - Modelos de base: árvore 0,407 | Random Forest 200 0,446 | HGB 0,4657. 72% dos erros são de uma faixa ao lado.
-- Blocos de features (cumulativo): corte de extremos [p0,5; p99,5] 0,4650 | + contagens "Não aplicável"/"Sem resposta" 0,4628 | + nº doenças CD1 e IMC 0,4657 → **sem ganho**.
-- Codificações: one-hot 0,4657 | ordinal pela média da idade dentro de cada parte (`MAINSTAT`, `MARSTALEGAL`) 0,4636 | agrupar categorias < 1% em "RARO" 0,4629 → **sem ganho**.
-- Interações `MAINSTAT×HATLEVEL`, `MARSTALEGAL×nº doenças`: 0,4612 → **pior**.
-- `HalvingRandomSearchCV`: 0,4637 → **sem ganho**.
-- **Classificador + regressor por confiança** (limiar 0,5): 0,4662 → 0,4774. **Escalas por classe** (fator 0,5–2 por faixa): 0,4662 → 0,4715. Em ambos, o limiar/escalas foram escolhidos e avaliados nas mesmas previsões → **números otimistas**. Kaggle reportado ~0,48.
+- Blocos de features (cumulativo): corte de extremos [p0,5; p99,5] 0,4650 | + contagens "Não aplicável"/"Sem resposta" 0,4628 | + nº doenças CD1 e IMC 0,4657 → sem ganho.
+- Codificações: one-hot 0,4657 | ordinal pela média da idade dentro de cada parte (`MAINSTAT`, `MARSTALEGAL`) 0,4636 | agrupar categorias < 1% em "RARO" 0,4629 → sem ganho.
+- Interações `MAINSTAT×HATLEVEL`, `MARSTALEGAL×nº doenças`: 0,4612 → pior.
+- `HalvingRandomSearchCV`: 0,4637 → sem ganho.
+- **Classificador + regressor por confiança** (limiar 0,5): 0,4662 → 0,4774. Escalas por classe (fator 0,5–2 por faixa): 0,4662 → 0,4715. Em ambos, o limiar/escalas foram escolhidos e avaliados nas mesmas previsões → números otimistas. Kaggle reportado ~0,48.
 - Ideia aproveitada: a combinação com o regressor (secção 17), agora com o limiar escolhido de forma honesta.
 
 ## 17. XGBoost e combinação classificador + regressor (Notebook 3, secção 7) — 27/10/2026
@@ -209,7 +209,7 @@ Dados finais (339 features), mesmas 5 partes, tudo com correção pela idade mí
 | XGBoost | 0,4796 | 0,0146 | 48,1% | 85,4% |
 | Média GB + XGBoost | 0,4768 | 0,0089 | 48,0% | 85,3% |
 
-- GB e XGBoost concordam em 77,4% das pessoas. XGBoost sozinho e média → dentro do ruído, **não adotados isoladamente**.
+- GB e XGBoost concordam em 77,4% das pessoas. XGBoost sozinho e média → dentro do ruído, não adotados isoladamente.
 
 **7.2 Combinação com regressor** (`HistGradientBoostingRegressor` com `MELHORES_PARAMS_GB` + pesos; sozinho 0,4302). Regra: confiança (prob. máx.) ≥ limiar → classificador; senão → regressor arredondado. Limiar escolhido nas 4 partes de treino de cada parte (avaliação honesta):
 
@@ -219,19 +219,19 @@ Dados finais (339 features), mesmas 5 partes, tudo com correção pela idade mí
 | **XGBoost + regressor** | **0,4888** | 0,35 ×5 | +0,044 +0,018 −0,004 +0,012 −0,001 |
 | Média GB + XGBoost + regressor | 0,4802 | 0,35/0,3/0,4/0,35/0,35 | +0,027 +0,005 −0,005 +0,006 −0,007 |
 
-- Curva do limiar (XGBoost, todas as pessoas, só ilustrativa): 0,30 → 0,4851 | **0,35 → 0,4888** (24% pelo regressor) | 0,40 → 0,4862 | 0,50 → 0,4783 | 0,55 → 0,4709.
+- Curva do limiar (XGBoost, todas as pessoas, só ilustrativa): 0,30 → 0,4851 | 0,35 → 0,4888 (24% pelo regressor) | 0,40 → 0,4862 | 0,50 → 0,4783 | 0,55 → 0,4709.
 - **Adotado: XGBoost + regressor, limiar 0,35** (+0,014; ganho claro em 3 de 5 partes, nulo nas outras 2).
-- Exploração prévia (script fora do notebook) com XGBoost com paragem antecipada: a melhor era média GB + XGBoost + regressor (0,4863), e o XGBoost sozinho dava 0,474. Conclusão robusta: **juntar o regressor ajuda sempre (0,48–0,49)**; qual o classificador melhor está dentro do ruído.
+- Exploração prévia (script fora do notebook) com XGBoost com paragem antecipada: a melhor era média GB + XGBoost + regressor (0,4863), e o XGBoost sozinho dava 0,474. Conclusão robusta: juntar o regressor ajuda sempre (0,48–0,49); qual o classificador melhor está dentro do ruído.
 
-**7.3 Modelo final:** regressor com 308 árvores; no teste, 74,0% decididas pelo XGBoost e 26,0% pelo regressor; 5 corrigidas pela idade mínima; 69,8% iguais à sub. 4 (94,7% a ≤1 faixa). Distribuição: 75-79 sobre-prevista (11,8% vs 7,5% no treino) e 65-69 sub-prevista (6,8% vs 9,5%) → efeito do regressor, que puxa os casos duvidosos dos mais velhos para o "meio". Pista de melhoria.
+**7.3 Submissão 5:** regressor com 308 árvores; no teste, 74,0% decididas pelo XGBoost e 26,0% pelo regressor; 5 corrigidas pela idade mínima; 69,8% iguais à sub. 4 (94,7% a ≤1 faixa). Distribuição: 75-79 sobre-prevista (11,8% vs 7,5% no treino) e 65-69 sub-prevista (6,8% vs 9,5%) → efeito do regressor, que puxa os casos duvidosos dos mais velhos para o "meio".
 
 ## 18. Otimização do conjunto XGBoost + regressor (scripts fora do notebook) — 27/10/2026
 
-Mesmas 5 partes, correção sempre aplicada, limiar (e restantes escolhas) escolhidos nas 4 partes de treino de cada parte. Referência nestes scripts: XGBoost base 350 + `reg_hgb` = **0,4886** (sub. 5; 0,4888 no notebook). Ganhos por parte medidos contra a sub. 4.
+Mesmas 5 partes, correção sempre aplicada, limiar (e restantes escolhas) escolhidos nas 4 partes de treino de cada parte. Referência nestes scripts: XGBoost base 350 + `reg_hgb` = 0,4886 (sub. 5; 0,4888 no notebook). Ganhos por parte medidos contra a sub. 4.
 
 **a) Hiperparâmetros do XGBoost** (12 configurações × 7 nº de árvores = 84 variantes; uma alteração de cada vez face à base):
 - Sozinho: todas entre 0,455 e 0,482 (melhor `colsample_bytree=0.3`, 450 árvores: 0,4824). `max_depth=6` e `learning_rate=0.1` piores.
-- + regressor: melhor `min_child_weight=1`, 450 árvores: 0,4914 (+0,003), mas escolhido entre 84 variantes → otimista. **Não adotado** (dentro do ruído).
+- + regressor: melhor `min_child_weight=1`, 450 árvores: 0,4914 (+0,003), mas escolhido entre 84 variantes → otimista. Não adotado (dentro do ruído).
 
 **b) Média de 5 sementes do XGBoost** (sementes 42, 1, 2, 3, 4): sozinho 0,4824 (600 árv.) | + regressor 0,4901 (600 árv.), com ganho positivo nas 5 partes (+0,038 +0,010 +0,007 +0,014 +0,005) → mais estável.
 
@@ -240,7 +240,7 @@ Mesmas 5 partes, correção sempre aplicada, limiar (e restantes escolhas) escol
 **d) Regras de combinação:**
 - Cortes de arredondamento do regressor otimizados (15 cortes, ±0,3 em torno de k+0,5): 0,4913.
 - Peso GB/XGBoost escolhido com o limiar: 0,4849 → pior.
-- Escalas por classe (honestas): 0,4849 → **pior** (as escalas do Rui eram otimistas).
+- Escalas por classe (honestas): 0,4849 → pior (as escalas do Rui eram otimistas).
 - Regressor só se as 2 faixas mais prováveis estiverem a ≤2 faixas: 0,4855 → pior.
 
 **e) Junção das melhores:**
@@ -252,19 +252,19 @@ Mesmas 5 partes, correção sempre aplicada, limiar (e restantes escolhas) escol
 | XGB 5 sementes 600 + `reg_hgb` 31 sem pesos + cortes | 0,4922 | +0,036 +0,013 +0,011 +0,016 +0,008 | 49,3% | 87,6% |
 | XGB base 350 + `reg_hgb` (sub. 5) | 0,4886 | +0,042 +0,016 −0,008 +0,015 +0,003 | 48,6% | 86,5% |
 
-- A melhor junção ganha +0,005 face à sub. 5 (no limite do ruído; escolhida entre ~12 junções → ligeiramente otimista), mas é **positiva nas 5 partes** face à sub. 4 e corrige a distribuição: 75-79 prevista em 8,4% (sub. 5: 10,7%; real 7,5%).
+- A melhor junção ganha +0,005 face à sub. 5 (no limite do ruído; escolhida entre ~12 junções → ligeiramente otimista), mas é positiva nas 5 partes face à sub. 4 e corrige a distribuição: 75-79 prevista em 8,4% (sub. 5: 10,7%; real 7,5%).
 - Lição: o conjunto está perto do teto (~0,49); hiperparâmetros, escalas e pesos já não rendem. O que ainda ajuda é reduzir a instabilidade (sementes) e ajustar o arredondamento do regressor.
 
 ## 19. Modelos novos, stacking e modelo ordinal (scripts fora do notebook) — 27/10/2026
 
 Mesmas 5 partes, correção aplicada, limiar escolhido nas 4 partes de treino.
 
-**a) Modelos novos, sozinhos:** **ordinal Frank & Hall com XGBoost 0,5008** | LightGBM 0,4744 | CatBoost 0,4739 | ExtraTrees 0,4653 | Logística 0,4364.
+**a) Modelos novos, sozinhos:** ordinal Frank & Hall com XGBoost 0,5008 | LightGBM 0,4744 | CatBoost 0,4739 | ExtraTrees 0,4653 | Logística 0,4364.
 - Ordinal (Frank & Hall): 15 classificadores binários XGBoost "faixa > k" (k = 0…14; mesmos parâmetros do XGBoost base, 300 árvores, pesos `balanced` das 16 faixas). Probabilidade de cada faixa = P(>k−1) − P(>k), com P(>k) forçada a não subir com k.
 
 **b) Combinações com os modelos da secção 18:**
 - Médias de probabilidades (xgb5, ordinal, LGBM, CatBoost, GB): melhor xgb5 + ordinal + regressor 0,4972. Juntar LGBM/CatBoost não ajuda (erram nos mesmos casos).
-- Stacking (Regressão Logística sobre log-probabilidades + valores dos regressores, C ∈ {0,003; 0,01; 0,03}): 0,487–0,492 → **não adotado** (não supera a média simples).
+- Stacking (Regressão Logística sobre log-probabilidades + valores dos regressores, C ∈ {0,003; 0,01; 0,03}): 0,487–0,492 → não adotado (não supera a média simples).
 
 **c) Afinação do ordinal** (uma alteração de cada vez; ordinal + `reg_hgb`): 300–450 árvores melhor; `max_depth` 3/5 e `colsample_bytree=0.3` sem ganho. Sementes isoladas variam entre 0,498 e 0,507 → instável, daí a média de 5 sementes.
 
@@ -278,7 +278,7 @@ Mesmas 5 partes, correção aplicada, limiar escolhido nas 4 partes de treino.
 | Ordinal 1 semente 300 + `reg_hgb` | 0,5036 | +0,052 +0,035 +0,008 +0,035 +0,012 | 87,9% |
 | XGB 5 sementes + `reg_hgb` + cortes (secção 18) | 0,4937 | | 87,3% |
 
-- **Adotado: ordinal 5 sementes × 300 árvores + `reg_hgb`, limiar 0,35** (escolhido nas 5 partes) → **0,506** (+0,018 face à sub. 5; positivo nas 5 partes). Os cortes (+0,0008) não compensam a complexidade.
+- **Adotado: ordinal 5 sementes × 300 árvores + `reg_hgb`, limiar 0,35** (escolhido nas 5 partes) → 0,506 (+0,018 face à sub. 5; positivo nas 5 partes). Os cortes (+0,0008) não compensam a complexidade.
 - **No notebook (secção 7.5, 28/10/2026): 0,5051** em vez de 0,5062. A diferença vem do regressor: no notebook, os pesos são calculados com o `y` completo (como na 7.2); no script, eram calculados em cada parte. É ruído (< 0,002). Limiar 0,35 nas 5 partes; F1 por parte [0,519; 0,516; 0,497; 0,497; 0,495]; acerto exato 50,0%; ≤1 faixa 88,1%; 75-79 prevista em 9,5% (real 7,5%).
 - Regressor decide só 11% das pessoas (o ordinal já usa a ordem). Acerto exato 50,1%. Distribuição OOF próxima da real (75-79: 8,0% vs 7,5%).
 - Porque funciona: cada classificador binário aprende uma fronteira "mais novo/mais velho que X" com todas as pessoas (não só as de duas faixas), e a ordem das faixas fica embutida nas probabilidades.
@@ -286,7 +286,7 @@ Mesmas 5 partes, correção aplicada, limiar escolhido nas 4 partes de treino.
 
 ## 20. Tentativas de melhorar o ordinal + regressor (scripts fora do notebook) — 28/10/2026
 
-Referência: ordinal XGB 5 sementes + regressor = **0,5051** (notebook, secção 7.5). Mesmas 5 partes; limiar (e outras escolhas) escolhidos nas 4 partes de treino. Triagem com 2 sementes (referência com 2 sementes: 0,5025).
+Referência: ordinal XGB 5 sementes + regressor = 0,5051 (notebook, secção 7.5). Mesmas 5 partes; limiar (e outras escolhas) escolhidos nas 4 partes de treino. Triagem com 2 sementes (referência com 2 sementes: 0,5025).
 
 **a) Regras de decisão sobre as probabilidades do ordinal:**
 | Variante | Macro F1 | Nota |
@@ -319,7 +319,7 @@ Referência: ordinal XGB 5 sementes + regressor = **0,5051** (notebook, secção
 | XGB ×5 + LGBM ×4 + HGB ×2 | 0,5060 | **0,5089** | 4/5 |
 | Todas as variantes ordinais (~25 modelos) | 0,5083 | 0,5082 | 3–4/5 |
 
-- Melhor: **+0,0038** (XGB + LGBM + HGB, mediana), escolhido entre ~15 combinações → otimista. Abaixo do limiar de +0,005 → **não adotado; não gastar submissão**. O modelo final continua a ser a sub. 6.
+- Melhor: +0,0038 (XGB + LGBM + HGB, mediana), escolhido entre ~15 combinações → otimista. Fica abaixo do limiar de +0,005 que tínhamos definido para submeter. Mesmo assim foi submetida no mesmo dia (sub. 7), deu 0,51 no Kaggle e passou a ser o modelo final.
 - Lição: o modelo ordinal + regressor está num patamar (~0,505–0,509); features, pesos, hiperparâmetros e algoritmos de base já não rendem acima do ruído.
 
 ## 21. Notebook 4 — descobertas da interpretabilidade (28/10/2026)
@@ -329,15 +329,15 @@ Referência: ordinal XGB 5 sementes + regressor = **0,5051** (notebook, secção
 - **Segundo corte, aos 65 anos:** `HH_ACT + HH_INACT == 0` ⇒ 65+ (3202 pessoas; só 2 exceções, ambas de 15-17). As variáveis contam apenas os membros do agregado com menos de 65 anos (provavelmente 16/18–64), por isso uma pessoa com 65+ que vive só com pessoas de 65+ tem 0. O contrário não é verdade: 807 pessoas com 65+ vivem com pessoas mais novas. O modelo já respeita esta regra (só 5 violações nas previsões OOF); aplicá-la como correção: 0,5051 → 0,5052 (ruído, não adotada).
 - Uma pessoa de 15-17 vive sozinha e tem `HH_ACT + HH_INACT = 0` → candidata a anomalia (secção 4).
 - **Anomalias (NB4, secção 4):** 16 incoerências lógicas (4 impossíveis, 9 muito improváveis, 3 raras); 36 anomalias segundo o modelo (`P_DECLARADA` = P(faixa real ± 1) < 0,05); só 2 em comum.
-- **"Sem resposta" no bloco dos 55** (`HA1*`, `PC1*`, `IN15` = −2) ⇒ 55+, em todas as 43 pessoas (a pergunta foi feita). O modelo não aprende isto (é raro) e prevê menos de 55 em 4 delas. Estas 4 (PID 10646, 13435, 1265, 13291) são **artefactos do modelo**, não perfis anómalos. Usada como correção: 0,50512 → 0,50514 (ruído; 12 casos no teste) → não adotada.
-- **Features derivadas do NB4** (ordinal XGB, 2 sementes; 28/10): `MEMBROS_65_MAIS` = HHNBPERS − HH_ACT − HH_INACT − HHNBPERS_0_13 (0 ⇒ menos de 65, só 3 exceções: a própria pessoa com 65+ conta como membro 65+), `PERGUNTADO_55` (bloco dos 55 ≠ "Não aplicável"), `SEM_MEMBROS_ATIVOS`. Resultados: sozinho 0,5007 (referência 0,5009), + reg 0,5011 (0,5025), + mediana 0,5038 (0,5042); em média com a referência 0,5053–0,5061 → **sem ganho**. O modelo já combina estas variáveis sozinho.
+- **"Sem resposta" no bloco dos 55** (`HA1*`, `PC1*`, `IN15` = −2) ⇒ 55+, em todas as 43 pessoas (a pergunta foi feita). O modelo não aprende isto (é raro) e prevê menos de 55 em 4 delas. Estas 4 (PID 10646, 13435, 1265, 13291) são artefactos do modelo, não perfis anómalos. Usada como correção: 0,50512 → 0,50514 (ruído; 12 casos no teste) → não adotada.
+- **Features derivadas do NB4** (ordinal XGB, 2 sementes; 28/10): `MEMBROS_65_MAIS` = HHNBPERS − HH_ACT − HH_INACT − HHNBPERS_0_13 (0 ⇒ menos de 65, só 3 exceções: a própria pessoa com 65+ conta como membro 65+), `PERGUNTADO_55` (bloco dos 55 ≠ "Não aplicável"), `SEM_MEMBROS_ATIVOS`. Resultados: sozinho 0,5007 (referência 0,5009), + reg 0,5011 (0,5025), + mediana 0,5038 (0,5042); em média com a referência 0,5053–0,5061 → sem ganho. O modelo já combina estas variáveis sozinho.
 - Menopausa declarada antes dos 40: 3 pessoas (PID 874, 905, 8743). O PID 874 (20-24, previsto 50-54, confiança 0,92) é o caso mais forte de provável erro na idade.
 
 ## 22. Modelos de outra família, Isolation Forest e ruído da tabela pública (script fora do notebook) — 28/11/2026
 
-Ideias tiradas dos resumos das aulas que ainda não tinham sido testadas (nem por nós nem no ramo `rui-1`). Mesmas 5 partes; limiar da mediana escolhido nas 4 partes de treino (como no NB3). Referência: sub. 7 = **0,5089**.
+Ideias tiradas dos resumos das aulas que ainda não tinham sido testadas (nem por nós nem no ramo `rui-1`). Mesmas 5 partes; limiar da mediana escolhido nas 4 partes de treino (como no NB3). Referência: sub. 7 = 0,5089.
 
-**a) Ruído da tabela pública** (o Kaggle usa ~30% do teste ≈ 1097 pessoas): 2000 subamostras de 1097 pessoas das previsões fora da amostra da sub. 7 → média 0,506, **desvio 0,016**, intervalo 95% **[0,476; 0,537]**. Com o mesmo modelo, a tabela pública mostra 0,52 ou mais em **30%** dos casos. Diferenças de 0,01–0,02 entre grupos na tabela pública não querem dizer que um modelo é melhor.
+**a) Ruído da tabela pública** (o Kaggle usa ~30% do teste ≈ 1097 pessoas): 2000 subamostras de 1097 pessoas das previsões fora da amostra da sub. 7 → média 0,506, desvio 0,016, intervalo 95% [0,476; 0,537]. Com o mesmo modelo, a tabela pública mostra 0,52 ou mais em 30% dos casos. Diferenças de 0,01–0,02 entre grupos na tabela pública não querem dizer que um modelo é melhor.
 
 **b) Juntar modelos de outra família à média da sub. 7** ("combinar modelos diversos"):
 | Variante | Macro F1 | Partes melhores que a sub. 7 |
@@ -348,22 +348,22 @@ Ideias tiradas dos resumos das aulas que ainda não tinham sido testadas (nem po
 | sub. 7 + MLP (peso 0,1 / 0,2 / 0,3) | 0,5078 / 0,5073 / 0,5064 | 2/5, 1/5, 2/5 |
 | sub. 7 + Logística + MLP (0,1 cada / 0,2 cada) | 0,5060 / 0,5026 | 1/5 |
 
-→ todas **pioram**. Os modelos lineares/MLP ficam ~0,06 abaixo dos ordinais de árvores; a diversidade não compensa a diferença de qualidade.
+→ todas pioram. Os modelos lineares/MLP ficam ~0,06 abaixo dos ordinais de árvores; a diversidade não compensa a diferença de qualidade.
 
-**c) Isolation Forest como feature** (score de anomalia treinado só com as 4 partes de treino; ordinal XGB 1 semente + mediana): 0,4952 vs. 0,5026 sem ele → **pior** (1/5 partes). Confirma o T18/T18b do Rui (KMeans −0,0009, PCA +0,0036).
+**c) Isolation Forest como feature** (score de anomalia treinado só com as 4 partes de treino; ordinal XGB 1 semente + mediana): 0,4952 vs. 0,5026 sem ele → pior (1/5 partes). Confirma o T18/T18b do Rui (KMeans −0,0009, PCA +0,0036).
 
-- Conclusão: nada supera a sub. 7. Não gastar submissões.
+- Conclusão: nada supera a sub. 7, por isso não submetemos nenhuma.
 - Script: `experiencias/scripts/exp_diversidade.py`.
 
 ## 23. Trabalho do Rui em dezembro, sub. 12/13 e clustering no NB4 — 24/12/2026
 
-O resumo completo de todas as experiências do ramo do Rui (`rui-1` e `gpu`, cerca de 100 experiências) está em **`experiencias/experiencias_rui.md`**. O essencial:
+O resumo completo de todas as experiências do ramo do Rui (`rui-1` e `gpu`, cerca de 100 experiências) está em `experiencias/experiencias_rui.md`. O essencial:
 
-- **Sub. 12 e 13 (TabPFN):** a mistura da sub. 7 com o TabPFN (uma rede pré-treinada, fora das aulas) e com um ordinal com 12 features novas dá **0,5171** na validação (+0,008 sobre a sub. 7, ganha nas 5 partes, intervalo de confiança [+0,003; +0,014]). Recalculado por nós com as previsões guardadas pelo Rui. **No Kaggle, as duas deram 0,50, contra 0,51 da sub. 7.** Como o ganho é metade do ruído da tabela pública (±0,016, secção 22a), o Kaggle não o confirma nem o desmente. **Não adotada:** o modelo final continua a ser a sub. 7 (só técnicas das aulas, reproduzível nos nossos notebooks).
+- **Sub. 12 e 13 (TabPFN):** a mistura da sub. 7 com o TabPFN (uma rede pré-treinada, fora das aulas) e com um ordinal com 12 features novas dá 0,5171 na validação (+0,008 sobre a sub. 7, ganha nas 5 partes, intervalo de confiança [+0,003; +0,014]). Recalculado por nós com as previsões guardadas pelo Rui. No Kaggle, as duas deram 0,50, contra 0,51 da sub. 7. Como o ganho é metade do ruído da tabela pública (±0,016, secção 22a), o Kaggle não o confirma nem o desmente. Não adotada: o modelo final continuou a ser a sub. 7 (só técnicas das aulas, reproduzível nos nossos notebooks).
 - **Fuga de informação do relabel** (sub. 11 = 0,48 no Kaggle contra 0,546 na validação): escolher as pessoas "duvidosas" com o treino todo contamina a validação. Tudo o que usa o alvo tem de ser decidido dentro de cada parte.
 - **Procuras automáticas** (algoritmo genético, PSO, *simulated annealing*, *bandits*): os ganhos encontrados dentro da procura desaparecem em dados novos.
 - **Redes neuronais** (0,41–0,43), *stacking*, CatBoost, *target encoding*, +170 features: nada melhora a média de 3 ordinais.
-- **Clustering** (NB06 do Rui) → integrado no **NB4, secção 5.3**: KMeans sem o alvo, ARI 0,08–0,11 para k = 2…16 (os grupos não coincidem com as faixas); com k = 2 separa quase exatamente os 55 anos (98,1% vs. 13,8% de pessoas com 55+); com k = 16 só as pontas (15-17, 85+) formam grupos próprios.
+- **Clustering** (NB06 do Rui) → integrado no NB4, secção 5.3: KMeans sem o alvo, ARI 0,08–0,11 para k = 2…16 (os grupos não coincidem com as faixas); com k = 2 separa quase exatamente os 55 anos (98,1% vs. 13,8% de pessoas com 55+); com k = 16 só as pontas (15-17, 85+) formam grupos próprios.
 
 ## 24. Testes complementares para o relatório — 29/12/2026
 
@@ -428,7 +428,7 @@ Propostos pela Mariana. Não alteram o modelo final, por isso ficam fora dos not
 
 ## 26. Correção da idade mínima: a `IN26` não é uma idade — 30/12/2026
 
-**O erro:** a `IDADE_MINIMA` e a `FAIXA_MINIMA` (Notebook 2, secção 6) usavam a `IN26` como idade declarada. A Mariana viu no documento com o significado das variáveis que a `IN26` é a **semana de gravidez da primeira consulta de vigilância**. Quem respondeu "32 semanas" ficava com idade mínima de 32 anos.
+**O erro:** a `IDADE_MINIMA` e a `FAIXA_MINIMA` (Notebook 2, secção 6) usavam a `IN26` como idade declarada. A Mariana viu no documento com o significado das variáveis que a `IN26` é a semana de gravidez da primeira consulta de vigilância. Quem respondeu "32 semanas" ficava com idade mínima de 32 anos.
 
 **Porque não foi detetado antes:** a verificação (secção 8) só media quantas vezes o valor ultrapassa a idade da pessoa. Como a `IN26` tem valores baixos (mediana 6, máximo "33 ou mais"), passava quase sempre (1 violação em 1 334).
 
@@ -448,7 +448,7 @@ Propostos pela Mariana. Não alteram o modelo final, por isso ficam fora dos not
 
 - **O desempenho não muda de forma relevante:** as diferenças (0,001 a 0,005) estão dentro do ruído da validação. A correção é feita para o trabalho ficar certo, não pelo resultado.
 - **A idade mínima ajuda menos do que pensávamos.** No Gradient Boosting do Notebook 2, o ganho desta feature passa de +0,008 para +0,0025 (0,4663 → 0,4688). O ganho anterior era sobretudo ruído: a correção só mexe em 7 pessoas do treino. O papel principal da idade mínima é corrigir previsões impossíveis e detetar incoerências.
-- **No teste**, 3 584 das 3 655 previsões do modelo final são iguais às da submissão 7 (98,1%). No Kaggle, a submissão 14 obteve **0,51**, o mesmo valor da submissão 7.
+- **No teste**, 3 584 das 3 655 previsões do modelo final são iguais às da submissão 7 (98,1%). No Kaggle, a submissão 14 obteve 0,51, o mesmo valor da submissão 7.
 - **Novo modelo final: submissão 14** (`sub14_ordinal_3modelos_corrigido.csv`). Os ficheiros das submissões 1 a 7 mantêm-se como foram enviados ao Kaggle.
 - **As secções 8 a 23 deste registo são anteriores à correção.** Cada experiência foi comparada com uma referência da mesma altura, por isso as conclusões mantêm-se. As secções 24 e 25 já foram repetidas com os dados corrigidos.
 
@@ -513,11 +513,11 @@ As submissões 8–10 do Rui ficaram como candidatos locais e não foram submeti
 
 **Nota sobre a submissão 4:** validação 0,475 (melhor que a sub. 3, 0,467) mas Kaggle 0,45 (sub. 3: 0,46). A diferença de 0,01 está dentro da incerteza da tabela pública do Kaggle, calculada só sobre parte das 3655 pessoas do teste (o desvio padrão entre partes da nossa validação, com ~2190 pessoas cada, já é ~0,007). A escolha do modelo final baseia-se na validação cruzada (10 962 pessoas), mais fiável do que a tabela pública; escolher pela tabela pública arrisca *overfitting* a essa amostra.
 
-**Nota sobre a submissão 6 (28/10/2026):** Kaggle 0,49 contra 0,506 na validação (diferença de 0,016, um pouco acima do habitual ≤ 0,01). Mesmo assim, é a melhor submissão até agora (+0,01 face à sub. 5, a mesma subida que na validação, 0,489 → 0,506). A ordem entre os modelos mantém-se; a diferença absoluta é ruído da tabela pública. **Sub. 7 (28/10/2026):** Kaggle **0,51**, validação 0,509. A melhor nos dois critérios; a subida face à sub. 6 é coerente (+0,004 na validação, +0,02 no Kaggle, este último sobretudo ruído). **Modelo final até 30/12: sub. 7** (substituída pela sub. 14, o mesmo modelo com a idade mínima corrigida, secção 26). Passada para o Notebook 3 (7.7: validação 0,5089 com o CSV `oof_ordinal_lgbm_hgb.csv`; 7.8: modelo final, 3655/3655 previsões iguais ao ficheiro submetido).
+**Nota sobre a submissão 6 (28/10/2026):** Kaggle 0,49 contra 0,506 na validação (diferença de 0,016, um pouco acima do habitual ≤ 0,01). Mesmo assim, era a melhor submissão até essa altura (+0,01 face à sub. 5, a mesma subida que na validação, 0,489 → 0,506). A ordem entre os modelos mantém-se; a diferença absoluta é ruído da tabela pública. Sub. 7 (28/10/2026): Kaggle 0,51, validação 0,509. A melhor nos dois critérios; a subida face à sub. 6 é coerente (+0,004 na validação, +0,02 no Kaggle, este último sobretudo ruído). Modelo final até 30/12: sub. 7 (substituída pela sub. 14, o mesmo modelo com a idade mínima corrigida, secção 26). Passada para o Notebook 3 (7.7: validação 0,5089 com o CSV `oof_ordinal_lgbm_hgb.csv`; 7.8: modelo final, 3655/3655 previsões iguais ao ficheiro submetido).
 
 ## Lições principais
 
-1. A validação cruzada estratificada reproduz o Kaggle com diferenças ≤ 0,01 → decisões tomadas localmente.
+1. A validação cruzada fica quase sempre a cerca de 0,01 do Kaggle (no máximo 0,025 nas nossas submissões, na sub. 4), por isso as decisões são tomadas com ela.
 2. O desenho do questionário ("Não aplicável") é a principal fonte de informação sobre a idade (corte perfeito aos 55 anos na `HA1A`).
 3. Modelos diferentes reagem de forma diferente às mesmas features: contagens ajudam modelos lineares, não árvores; os limites que combinam várias colunas (idade mínima) servem sobretudo para corrigir previsões impossíveis (secção 26).
 4. Regras lógicas (idade mínima) renderam mais do que a otimização de hiperparâmetros na Logística.
