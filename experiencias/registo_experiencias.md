@@ -101,7 +101,7 @@ Validação: % de casos em que o valor ultrapassa o limite superior da faixa da 
 | IN3 | 1273 | 0 (0,0%) | aceite |
 | IN4 | 746 | 0 (0,0%) | aceite |
 | IN25 | 1000 | 28 (2,8%) | **rejeitada** |
-| IN26 | 1334 | 1 (0,1%) | aceite |
+| IN26 | 1334 | 1 (0,1%) | aceite (erro: são semanas de gravidez; retirada a 30/12, secção 26) |
 | IN45 | 2232 | 0 (0,0%) | aceite |
 | IN47 | 3273 | 0 (0,0%) | aceite |
 | IN24 + 15 | 1476 | 3 (0,2%) | aceite |
@@ -369,18 +369,18 @@ O resumo completo de todas as experiências do ramo do Rui (`rui-1` e `gpu`, cer
 
 Propostos pela Mariana. Não alteram o modelo final, por isso ficam fora dos notebooks. Script: `experiencias/scripts/testes_relatorio.py`. As partes b) e c) usam as previsões guardadas em `data/` e dão o mesmo resultado em qualquer computador; a a) treina modelos e pode variar ligeiramente com outras versões das bibliotecas.
 
-**a) Quanto depende o modelo do corte dos 55 anos?** Gradient Boosting do Notebook 3 (secção 6), sem a correção pela idade mínima. O bloco dos 55 são as 17 perguntas feitas só a partir dessa idade (`HA1A`–`HA1G`, `HA2`, `HA3`, `PC1A`–`PC1E`, `PC2`, `PC3`, `IN15`), retiradas com as 2 features que as resumem (`N_DIFICULDADES`, `N_NAO_APLICAVEL`).
+**a) Quanto depende o modelo do corte dos 55 anos?** Gradient Boosting da secção 7 do Notebook 2, sem a correção pela idade mínima. O bloco dos 55 são as 17 perguntas feitas só a partir dessa idade (`HA1A`–`HA1G`, `HA2`, `HA3`, `PC1A`–`PC1E`, `PC2`, `PC3`, `IN15`), retiradas com as 2 features que as resumem (`N_DIFICULDADES`, `N_NAO_APLICAVEL`).
 
 | Features usadas | Nº | Macro F1 | Acerto exato | A ≤ 1 faixa | Erros ≥ 3 faixas | Erros que cruzam os 55 |
 |---|---|---|---|---|---|---|
-| Todas | 339 | 0,474 | 47,9% | 84,8% | 486 | 4 |
-| Sem o bloco dos 55 | 320 | 0,437 | 43,0% | 82,0% | 655 | 617 |
+| Todas | 339 | 0,469 | 47,3% | 84,7% | 490 | 5 |
+| Sem o bloco dos 55 | 320 | 0,436 | 43,0% | 82,1% | 637 | 621 |
 | Sem o bloco dos 55 nem a idade mínima | 318 | 0,439 | 43,1% | 82,1% | 644 | 626 |
 
-- Sem o bloco, o Macro F1 desce 0,038 e os erros que cruzam os 55 anos passam de 4 para 617. O bloco é o que torna esse corte quase perfeito.
-- O modelo continua a funcionar sem ele (0,437): a maior parte da informação sobre a idade está nas outras respostas.
-- Retirar também a `IDADE_MINIMA` e a `FAIXA_MINIMA` não muda nada (+0,002, dentro do ruído).
-- O teste foi feito com o Gradient Boosting e não com o modelo final (165 modelos). Indica a ordem de grandeza, não o valor exato para a sub. 7.
+- Sem o bloco, o Macro F1 desce 0,033 e os erros que cruzam os 55 anos passam de 5 para 621. O bloco é o que torna esse corte quase perfeito.
+- O modelo continua a funcionar sem ele (0,436): a maior parte da informação sobre a idade está nas outras respostas.
+- Retirar também a `IDADE_MINIMA` e a `FAIXA_MINIMA` não muda nada (+0,003, dentro do ruído).
+- O teste foi feito com o Gradient Boosting e não com o modelo final (165 modelos). Indica a ordem de grandeza, não o valor exato para o modelo final.
 
 **b) O limiar de 5% das anomalias (Notebook 4, secção 4.2) é razoável?**
 
@@ -388,19 +388,19 @@ Propostos pela Mariana. Não alteram o modelo final, por isso ficam fora dos not
 |---|---|---|---|
 | 1% | 10 | 0,09% | 8 |
 | 2,5% | 14 | 0,13% | 10 |
-| **5% (usado)** | **36** | **0,33%** | **26** |
-| 10% | 74 | 0,68% | 53 |
+| **5% (usado)** | **37** | **0,34%** | **26** |
+| 10% | 75 | 0,68% | 53 |
 
 - O número de pessoas depende do limiar, mas é sempre inferior a 1% do treino. A conclusão (perfis anómalos são muito raros) não depende da escolha.
 
-**c) O que faz a correção pela idade mínima no modelo final (sub. 7)?** Mesmos limiares de confiança nas duas versões.
+**c) O que faz a correção pela idade mínima no modelo final (sub. 14)?** Mesmos limiares de confiança nas duas versões.
 
 | Versão | Macro F1 | Acerto exato | Erros ≥ 3 faixas |
 |---|---|---|---|
-| Sem correção | 0,5084 | 50,14% | 226 |
-| Com correção (sub. 7) | 0,5089 | 50,18% | 227 |
+| Sem correção | 0,5070 | 50,03% | 225 |
+| Com correção (sub. 14) | 0,5077 | 50,08% | 226 |
 
-- Só altera 10 das 10 962 previsões: 6 passam a estar certas, 1 passa a estar errada e 3 continuam erradas. O ganho (+0,0005) está dentro do ruído.
+- Só altera 9 das 10 962 previsões: 6 passam a estar certas e 3 continuam erradas. O ganho (+0,0007) está dentro do ruído.
 - Mantém-se por coerência lógica (a previsão nunca contradiz uma idade que a pessoa declarou), e não pelo ganho.
 
 ## 25. Seleção de features por correlação — 29/12/2026
@@ -411,20 +411,48 @@ Propostos pela Mariana. Não alteram o modelo final, por isso ficam fora dos not
 
 | Features retiradas | Features que ficam | Macro F1 | Desvio padrão | Diferença | Partes em que melhora |
 |---|---|---|---|---|---|
-| **Nenhuma (referência)** | **339** | **0,4742** | 0,0073 | — | — |
-| \|ρ\| com a idade < 0,01 | 320–322 | 0,4647 | 0,0032 | −0,009 | 1/5 |
-| \|ρ\| com a idade < 0,05 | 270–279 | 0,4545 | 0,0082 | −0,020 | 0/5 |
-| \|ρ\| com a idade < 0,10 | 210–213 | 0,4394 | 0,0060 | −0,035 | 0/5 |
-| \|ρ\| com a idade < 0,15 | 152–153 | 0,4402 | 0,0058 | −0,034 | 0/5 |
-| \|ρ\| entre features ≥ 0,90 | 278–279 | 0,4628 | 0,0048 | −0,011 | 0/5 |
-| \|ρ\| com a idade < 0,05 e entre features ≥ 0,90 | 221–227 | 0,4522 | 0,0094 | −0,022 | 0/5 |
+| **Nenhuma (referência)** | **339** | **0,4688** | 0,0074 | — | — |
+| \|ρ\| com a idade < 0,01 | 320–322 | 0,4662 | 0,0077 | −0,003 | 2/5 |
+| \|ρ\| com a idade < 0,05 | 270–279 | 0,4610 | 0,0042 | −0,008 | 0/5 |
+| \|ρ\| com a idade < 0,10 | 210–213 | 0,4394 | 0,0060 | −0,029 | 0/5 |
+| \|ρ\| com a idade < 0,15 | 152–153 | 0,4402 | 0,0058 | −0,029 | 0/5 |
+| \|ρ\| entre features ≥ 0,90 | 278–279 | 0,4614 | 0,0072 | −0,007 | 0/5 |
+| \|ρ\| com a idade < 0,05 e entre features ≥ 0,90 | 221–227 | 0,4527 | 0,0067 | −0,016 | 0/5 |
 
 - **Nenhum filtro melhora o modelo.** Mantêm-se as 339 features.
 - **Correlação baixa com a idade não significa feature inútil.** O Spearman só mede relações que sobem ou descem sempre. Por exemplo, a % de casados sobe até aos 65-69 anos e depois desce (Notebook 4, secção 5.1): `MARSTALEGAL_Casado` fica abaixo de 0,15 e seria retirada. O mesmo acontece à `IDADE_MINIMA` com o limiar de 0,05. As árvores aproveitam estas relações e as combinações entre variáveis.
 - **Features muito correlacionadas entre si não são iguais.** Muitas destas correlações vêm do "Não aplicável" partilhado (ex.: `PC1A`–`PC1D` e `IN15`, só perguntadas a partir dos 55 anos). Entre quem respondeu, cada pergunta traz informação própria, que se perde ao retirá-la.
-- **Cautela:** as quedas de cerca de 0,01 (limiar de 0,01 e filtro de 0,90) são da ordem do ruído da validação. Mostram que não há ganho, mas não medem bem o tamanho da perda. As de 0,05 para cima são claras.
+- **Cautela:** as quedas até 0,01 (limiares de 0,01 e 0,05 com a idade, e filtro de 0,90 entre features) são da ordem do ruído da validação. Mostram que não há ganho, mas não medem bem o tamanho da perda. As dos limiares de 0,10 e 0,15 são claras.
 - **Limitação:** o teste foi feito com o Gradient Boosting, não com o modelo final (165 modelos).
 - **Ligação ao trabalho do Rui:** o Rui já tinha testado um filtro de 0,90 entre features, noutra base e em conjunto com a remoção de 7 pessoas, também sem ganho consistente (`experiencias_rui.md`, secção 5). O mínimo de correlação com a idade ainda não tinha sido testado.
+
+## 26. Correção da idade mínima: a `IN26` não é uma idade — 30/12/2026
+
+**O erro:** a `IDADE_MINIMA` e a `FAIXA_MINIMA` (Notebook 2, secção 6) usavam a `IN26` como idade declarada. A Mariana viu no documento com o significado das variáveis que a `IN26` é a **semana de gravidez da primeira consulta de vigilância**. Quem respondeu "32 semanas" ficava com idade mínima de 32 anos.
+
+**Porque não foi detetado antes:** a verificação (secção 8) só media quantas vezes o valor ultrapassa a idade da pessoa. Como a `IN26` tem valores baixos (mediana 6, máximo "33 ou mais"), passava quase sempre (1 violação em 1 334).
+
+**A correção:** a `IN26` saiu do cálculo da idade mínima e continua como feature normal. Os Notebooks 2, 3 e 4 foram corridos de novo, com as caches refeitas.
+
+| | Antes | Depois |
+|---|---|---|
+| Pessoas cuja idade mínima muda (treino / teste) | — | 7 / 3 |
+| Pessoas cuja faixa mínima muda (treino / teste) | — | 5 / 3 |
+| Casos com faixa mínima acima da real | 4 | 3 (sai o PID 11385) |
+| Gradient Boosting do Notebook 2, conjunto final | 0,4742 | 0,4688 |
+| Gradient Boosting otimizado + correção (NB3, secção 5) | 0,4752 | 0,4710 |
+| Ordinal XGBoost sozinho (NB3, 7.4) | 0,5039 | 0,4995 |
+| Ordinal + regressor (NB3, 7.5) | 0,5051 | 0,5024 |
+| **Modelo final (NB3, 7.7)** | **0,5089** | **0,5077** |
+| Anomalias (NB4): total / erros de registo / excecionais / artefactos | 51 / 7 / 40 / 4 | 51 / 6 / 41 / 4 |
+
+- **O desempenho não muda de forma relevante:** as diferenças (0,001 a 0,005) estão dentro do ruído da validação. A correção é feita para o trabalho ficar certo, não pelo resultado.
+- **A idade mínima ajuda menos do que pensávamos.** No Gradient Boosting do Notebook 2, o ganho desta feature passa de +0,008 para +0,0025 (0,4663 → 0,4688). O ganho anterior era sobretudo ruído: a correção só mexe em 7 pessoas do treino. O papel principal da idade mínima é corrigir previsões impossíveis e detetar incoerências.
+- **No teste**, 3 584 das 3 655 previsões do modelo final são iguais às da submissão 7 (98,1%). No Kaggle, a submissão 14 obteve **0,51**, o mesmo valor da submissão 7.
+- **Novo modelo final: submissão 14** (`sub14_ordinal_3modelos_corrigido.csv`). Os ficheiros das submissões 1 a 7 mantêm-se como foram enviados ao Kaggle.
+- **As secções 8 a 23 deste registo são anteriores à correção.** Cada experiência foi comparada com uma referência da mesma altura, por isso as conclusões mantêm-se. As secções 24 e 25 já foram repetidas com os dados corrigidos.
+
+**Lição:** uma verificação estatística não substitui saber o que a variável significa.
 
 ## Registo de submissões
 
@@ -440,20 +468,22 @@ Propostos pela Mariana. Não alteram o modelo final, por isso ficam fora dos not
 | 11 (Rui) | 04/11/2026 | 4 famílias ordinais com etiquetas substituídas (relabel) — fuga de informação | 0,546 (inflacionada) | 0,48 |
 | 12 (Rui) | dez. 2026 | ½ sub. 7 + ½ TabPFN | 0,514 | 0,50 |
 | 13 (Rui) | dez. 2026 | ⅓ sub. 7 + ⅓ TabPFN + ⅓ ordinal com 12 features novas | 0,517 | 0,50 |
+| **14** | 30/12/2026 | O mesmo modelo da sub. 7, com a idade mínima corrigida, sem a `IN26` (secção 26) — **modelo final** | 0,508 | **0,51** |
 
 As submissões 8–10 do Rui ficaram como candidatos locais e não foram submetidas ao Kaggle. Os ficheiros das submissões do Rui estão no ramo `origin/gpu`, pasta `submissions/`.
 
 **Nota sobre a submissão 4:** validação 0,475 (melhor que a sub. 3, 0,467) mas Kaggle 0,45 (sub. 3: 0,46). A diferença de 0,01 está dentro da incerteza da tabela pública do Kaggle, calculada só sobre parte das 3655 pessoas do teste (o desvio padrão entre partes da nossa validação, com ~2190 pessoas cada, já é ~0,007). A escolha do modelo final baseia-se na validação cruzada (10 962 pessoas), mais fiável do que a tabela pública; escolher pela tabela pública arrisca *overfitting* a essa amostra.
 
-**Nota sobre a submissão 6 (28/10/2026):** Kaggle 0,49 contra 0,506 na validação (diferença de 0,016, um pouco acima do habitual ≤ 0,01). Mesmo assim, é a melhor submissão até agora (+0,01 face à sub. 5, a mesma subida que na validação, 0,489 → 0,506). A ordem entre os modelos mantém-se; a diferença absoluta é ruído da tabela pública. **Sub. 7 (28/10/2026):** Kaggle **0,51**, validação 0,509. A melhor nos dois critérios; a subida face à sub. 6 é coerente (+0,004 na validação, +0,02 no Kaggle, este último sobretudo ruído). **Modelo final: sub. 7.** Passada para o Notebook 3 (7.7: validação 0,5089 com o CSV `oof_ordinal_lgbm_hgb.csv`; 7.8: modelo final, 3655/3655 previsões iguais ao ficheiro submetido).
+**Nota sobre a submissão 6 (28/10/2026):** Kaggle 0,49 contra 0,506 na validação (diferença de 0,016, um pouco acima do habitual ≤ 0,01). Mesmo assim, é a melhor submissão até agora (+0,01 face à sub. 5, a mesma subida que na validação, 0,489 → 0,506). A ordem entre os modelos mantém-se; a diferença absoluta é ruído da tabela pública. **Sub. 7 (28/10/2026):** Kaggle **0,51**, validação 0,509. A melhor nos dois critérios; a subida face à sub. 6 é coerente (+0,004 na validação, +0,02 no Kaggle, este último sobretudo ruído). **Modelo final até 30/12: sub. 7** (substituída pela sub. 14, o mesmo modelo com a idade mínima corrigida, secção 26). Passada para o Notebook 3 (7.7: validação 0,5089 com o CSV `oof_ordinal_lgbm_hgb.csv`; 7.8: modelo final, 3655/3655 previsões iguais ao ficheiro submetido).
 
 ## Lições principais
 
 1. A validação cruzada estratificada reproduz o Kaggle com diferenças ≤ 0,01 → decisões tomadas localmente.
 2. O desenho do questionário ("Não aplicável") é a principal fonte de informação sobre a idade (corte perfeito aos 55 anos na `HA1A`).
-3. Modelos diferentes reagem de forma diferente às mesmas features: contagens ajudam modelos lineares, não árvores; limites que combinam várias colunas (idade mínima) ajudam o GB.
+3. Modelos diferentes reagem de forma diferente às mesmas features: contagens ajudam modelos lineares, não árvores; os limites que combinam várias colunas (idade mínima) servem sobretudo para corrigir previsões impossíveis (secção 26).
 4. Regras lógicas (idade mínima) renderam mais do que a otimização de hiperparâmetros na Logística.
 5. A partir de ~0,474 as diferenças entre variantes ficam abaixo do ruído da validação (±0,006).
 6. O maior salto de todo o projeto foi a formulação ordinal (+0,024 sobre o XGBoost de 16 classes, NB3 secção 7.4).
 7. Tudo o que usa o alvo (escolher linhas, mudar etiquetas, escolher features) tem de ser decidido dentro de cada parte da validação. A sub. 11 do Rui (0,546 → 0,48) mostra o que acontece quando não é.
 8. A tabela pública do Kaggle (~1 100 pessoas, ±0,016) não distingue modelos que diferem menos de ~0,02. A escolha final baseia-se na validação cruzada.
+9. Confirmar o significado de cada variável antes de a usar: a `IN26` passou na verificação estatística e não era uma idade (secção 26).

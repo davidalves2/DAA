@@ -1,11 +1,11 @@
 """Testes complementares para o relatório (registo_experiencias.md, secção 24).
 
-a) Dependência do modelo face ao corte dos 55 anos: Gradient Boosting do Notebook 3 (secção 6)
+a) Dependência do modelo face ao corte dos 55 anos: Gradient Boosting do Notebook 2 (secção 7)
    treinado com todas as features, sem o bloco de perguntas feitas só a partir dos 55,
    e sem esse bloco nem a idade mínima.
 b) Sensibilidade do limiar de anomalias do Notebook 4 (secção 4.2): nº de pessoas sinalizadas
    com P_DECLARADA < 1%, 2,5%, 5% e 10%.
-c) Efeito da correção pela idade mínima no modelo final (submissão 7).
+c) Efeito da correção pela idade mínima no modelo final (submissão 14).
 
 Mesmas 5 partes do Notebook 3. Usa as previsões fora da amostra guardadas pelos Notebooks 3 e 4
 (oof_ordinal_lgbm_hgb.csv e previsoes_oof_nb04.csv), pelo que b) e c) dão o mesmo resultado
@@ -49,14 +49,14 @@ def resumo(nome, prev, n_features=None):
 
 
 # ---------------------------------------------------------------------------------------------
-# a) Dependência do corte dos 55 anos (Gradient Boosting otimizado do Notebook 3, sem correção)
+# a) Dependência do corte dos 55 anos (Gradient Boosting da secção 7 do Notebook 2, sem correção)
 # ---------------------------------------------------------------------------------------------
 BLOCO_55 = [c for c in X.columns if c.startswith(('HA1', 'HA2', 'HA3', 'PC'))] + ['IN15']
 DERIVADAS_55 = ['N_DIFICULDADES', 'N_NAO_APLICAVEL']          # features do Notebook 2 que resumem o bloco
 IDADE = ['IDADE_MINIMA', 'FAIXA_MINIMA']
 assert 'HATLEVEL' not in BLOCO_55 and len(BLOCO_55) == 17
 
-PARAMS_GB = {'min_samples_leaf': 20, 'max_leaf_nodes': 15, 'learning_rate': 0.05, 'l2_regularization': 1}  # NB3, secção 6
+PARAMS_GB = {'min_samples_leaf': 20, 'max_leaf_nodes': 15, 'learning_rate': 0.05, 'l2_regularization': 1}  # NB2, secção 7
 gb = HistGradientBoostingClassifier(max_iter=500, early_stopping=True, validation_fraction=0.1, n_iter_no_change=20,
                                     class_weight='balanced', random_state=42, **PARAMS_GB)
 
@@ -88,10 +88,10 @@ for limiar in [0.01, 0.025, 0.05, 0.10]:
                    'Das quais com erro ≥ 3 faixas': int((sinal & (erro >= 3)).sum())})
 print('\nb) Sensibilidade do limiar de anomalias (modelo da secção 2 do Notebook 4; o notebook usa 0,05)')
 print(pd.DataFrame(linhas).round(3).to_string(index=False))
-assert linhas[2]['Pessoas'] == 36                               # o valor do Notebook 4
+assert linhas[2]['Pessoas'] == 37                               # o valor do Notebook 4
 
 # ---------------------------------------------------------------------------------------------
-# c) Efeito da correção pela idade mínima no modelo final (submissão 7)
+# c) Efeito da correção pela idade mínima no modelo final (submissão 14)
 # ---------------------------------------------------------------------------------------------
 oof_ord = pd.read_csv(os.path.join(DATA_DIR, 'oof_ordinal_lgbm_hgb.csv'), index_col='PID').loc[X.index]
 proba_3 = (proba + oof_ord[[f'LightGBM_{k}' for k in range(16)]].values
@@ -106,14 +106,14 @@ def regra(limiar, corrigir):
 
 
 prev_sem, prev_com = np.zeros(len(y), dtype=int), np.zeros(len(y), dtype=int)
-for treino, validacao in partes:                                  # limiar da sub. 7, escolhido nas 4 partes de treino (NB3)
+for treino, validacao in partes:                                  # limiar da sub. 14, escolhido nas 4 partes de treino (NB3)
     melhor = max(LIMIARES, key=lambda t: f1_score(y.iloc[treino], regra(t, True)[treino], average='macro'))
     prev_sem[validacao] = regra(melhor, False)[validacao]         # o mesmo limiar nas duas versões: só muda a correção
     prev_com[validacao] = regra(melhor, True)[validacao]
-linhas = [resumo('Sem correção', prev_sem), resumo('Com correção (sub. 7)', prev_com)]
-print('\nc) Efeito da correção pela idade mínima (modelo final, submissão 7)')
+linhas = [resumo('Sem correção', prev_sem), resumo('Com correção (sub. 14)', prev_com)]
+print('\nc) Efeito da correção pela idade mínima (modelo final, submissão 14)')
 print(pd.DataFrame(linhas).round(4).to_string(index=False))
-assert round(linhas[1]['Macro F1'], 4) == 0.5089                # o valor do Notebook 3
+assert round(linhas[1]['Macro F1'], 4) == 0.5077                # o valor do Notebook 3
 mudou = prev_sem != prev_com
 print(f'Previsões alteradas pela correção: {mudou.sum()} | passam a estar certas: {(mudou & (prev_com == y.values)).sum()} '
       f'| passam a estar erradas: {(mudou & (prev_sem == y.values)).sum()}')

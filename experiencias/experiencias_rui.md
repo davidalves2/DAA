@@ -81,7 +81,7 @@ O commit `0b83faa` do `main` ("0.59", outubro) teve o mesmo problema: uma limpez
 - **Intervalo de confiança** (bootstrap) da diferença sub13 − sub07: [+0,003; +0,014]. O ganho na validação é real.
 - **As 12 features novas** (rácios do agregado, idade da última gravidez + 15, gravidade da falta de autonomia, doenças por década de vida…) foram escolhidas entre 9 combinações. O ganho delas é por isso ligeiramente otimista. Sozinhas não ajudam; só ajudam na mistura com o TabPFN.
 - **No Kaggle**, a sub12 e a sub13 deram ambas 0,50, contra 0,51 da sub07. Com cerca de 1 100 pessoas na tabela pública, o ruído é de ±0,016. Um ganho de +0,008 não se consegue ver lá, nem para o bem nem para o mal.
-- **Decisão do grupo:** o modelo final continua a ser a **sub07**. Tem um ganho na validação de apenas +0,008, não confirmado no Kaggle, e foi construída só com técnicas das aulas e reproduzível nos nossos notebooks. A sub13 é apresentada no relatório como a melhor experiência não adotada.
+- **Decisão do grupo:** o modelo final continua a ser a **sub07** (desde 30/12 na versão com a idade mínima corrigida, a sub14; ver `registo_experiencias.md`, secção 26. As experiências do Rui são anteriores a essa correção). Tem um ganho na validação de apenas +0,008, não confirmado no Kaggle, e foi construída só com técnicas das aulas e reproduzível nos nossos notebooks. A sub13 é apresentada no relatório como a melhor experiência não adotada.
 
 ---
 

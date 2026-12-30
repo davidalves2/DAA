@@ -4,7 +4,7 @@ Trabalho prático de grupo de **Dados e Aprendizagem Automática** (Universidade
 
 **Objetivo:** prever a faixa etária (`AGE_RANGE`, 16 faixas de 15-17 a 85+) de cada pessoa a partir das respostas ao INS 2019. Depois, usar o modelo para **detetar perfis anómalos** e **caracterizar cada faixa etária**. A métrica é o **Macro F1**.
 
-**Resultado:** o modelo final (submissão 7) é uma média de três modelos ordinais (XGBoost, LightGBM e HistGradientBoosting, 165 classificadores binários), com a regra da mediana e uma correção pela idade mínima declarada. Obteve **0,509** na validação cruzada (5 partes) e **0,51** no Kaggle (tabela pública).
+**Resultado:** o modelo final (submissão 14) é uma média de três modelos ordinais (XGBoost, LightGBM e HistGradientBoosting, 165 classificadores binários), com a regra da mediana e uma correção pela idade mínima declarada. Obteve **0,508** na validação cruzada (5 partes) e **0,51** no Kaggle (tabela pública). É o mesmo modelo da submissão 7 (também 0,51), treinado depois de corrigir a idade mínima (`experiencias/registo_experiencias.md`, secção 26).
 
 ---
 
@@ -19,7 +19,7 @@ Trabalho prático de grupo de **Dados e Aprendizagem Automática** (Universidade
 │   ├── Notebook_02.ipynb            codificação, seleção e criação de features
 │   ├── Notebook_03.ipynb            treino, comparação e otimização de modelos; submissões
 │   └── Notebook_04.ipynb            interpretabilidade (SHAP), anomalias, caracterização, clustering
-├── submissions/                     as 7 submissões feitas ao Kaggle (sub07 = modelo final)
+├── submissions/                     submissões ao Kaggle: sub01 a sub07 e sub14 (modelo final)
 └── experiencias/
     ├── registo_experiencias.md      todas as experiências do grupo, com números e decisões
     ├── experiencias_rui.md          resumo das experiências do ramo do Rui (rui-1 / gpu)
@@ -34,11 +34,11 @@ Os notebooks correm **por ordem, de cima a baixo** ("Run All"), a partir da past
 |---|---|---|---|
 | 1 | `dataset_train.csv`, `dataset_test_X.csv` | `train_nb01.csv`, `test_nb01.csv`, `resumo_variaveis.csv` | 1 min |
 | 2 | `*_nb01.csv` | `train_nb02.csv`, `test_nb02.csv` (339 features) | 5 min |
-| 3 | `*_nb02.csv`, `example_submission_10.csv` | `oof_ordinal_lgbm_hgb.csv` (cache), `submissions/sub04_…csv` e `submissions/sub07_…csv` | 30 min |
+| 3 | `*_nb02.csv`, `example_submission_10.csv` | `oof_ordinal_lgbm_hgb.csv` (cache), `submissions/sub14_…csv` | 30 min (mais ~25 min sem a cache) |
 | 4 | `*_nb02.csv`, `train_nb01.csv` | `previsoes_oof_nb04.csv` (cache), `anomalias_nb04.csv` | 2 min com a cache (mais ~5 min sem ela) |
 
-- **Caches:** o Notebook 3 (secção 7.7) e o Notebook 4 (secção 2) guardam previsões fora da amostra em CSV (`oof_ordinal_lgbm_hgb.csv` e `previsoes_oof_nb04.csv`) e reutilizam-nas se existirem. Estes dois ficheiros estão incluídos no repositório: são eles que garantem que os números escritos nos notebooks (ex.: Macro F1 0,5051 e 51 anomalias no Notebook 4) se reproduzem exatamente. Recalculados noutro computador, com versões diferentes das bibliotecas (sobretudo `xgboost`, `lightgbm` e `scikit-learn`), os modelos dão probabilidades ligeiramente diferentes, e os resultados mudam um pouco (ex.: 46 anomalias em vez de 51). Para recalcular tudo de raiz, basta apagar esses ficheiros; com as versões de `requirements.txt`, o resultado é idêntico.
-- **Submissões:** a secção 6 do Notebook 3 gera a sub. 4 e a secção 7.8 gera a **sub. 7 (modelo final)**. As sub. 1–3, 5 e 6 foram geradas em versões anteriores do notebook e são descritas em markdown. A secção 7.8 confirma que a reexecução reproduz as 3 655 previsões da sub. 7.
+- **Caches:** o Notebook 3 (secção 7.7) e o Notebook 4 (secção 2) guardam previsões fora da amostra em CSV (`oof_ordinal_lgbm_hgb.csv` e `previsoes_oof_nb04.csv`) e reutilizam-nas se existirem. Estes dois ficheiros estão incluídos no repositório: são eles que garantem que os números escritos nos notebooks (ex.: Macro F1 0,5024 e 51 anomalias no Notebook 4) se reproduzem exatamente. Recalculados noutro computador, com versões diferentes das bibliotecas (sobretudo `xgboost`, `lightgbm` e `scikit-learn`), os modelos dão probabilidades ligeiramente diferentes, e os resultados mudam um pouco (ex.: 46 anomalias em vez de 51). Para recalcular tudo de raiz, basta apagar esses ficheiros; com as versões de `requirements.txt`, o resultado é idêntico.
+- **Submissões:** a secção 7.8 do Notebook 3 gera a **sub. 14 (modelo final)** e compara-a com a sub. 7. As sub. 1 a 7 foram geradas em versões anteriores do notebook e os ficheiros mantêm-se como foram enviados ao Kaggle. As sub. 8 a 13 são do ramo do Rui.
 
 ## Dados
 
@@ -67,7 +67,7 @@ Notas sobre os dados:
 ## Experiências
 
 O que foi testado e não adotado, e porquê, está em `experiencias/`:
-- **`registo_experiencias.md`**: experiências do grupo, por ordem cronológica (secções 0–25), registo de submissões e lições.
+- **`registo_experiencias.md`**: experiências do grupo, por ordem cronológica (secções 0–26), registo de submissões e lições.
 - **`experiencias_rui.md`**: as cerca de 100 experiências do ramo do Rui, agrupadas por tema. Inclui:
   - a fuga de informação do *relabel* (sub. 11: 0,546 na validação, 0,48 no Kaggle);
   - a mistura com o TabPFN (sub. 13: 0,517 na validação, mas sem ganho no Kaggle e fora das técnicas das aulas);
