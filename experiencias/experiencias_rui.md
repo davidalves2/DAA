@@ -179,6 +179,7 @@ O Rui juntou várias provas de que o limite está nos dados, e não nos modelos:
 - **PCA como "autoencoder" simples:** o erro de reconstrução não tem relação com a idade (ρ = 0,004) nem com o erro do modelo (ρ = 0,03). Por isso o autoencoder com rede neuronal não foi treinado.
 - **Distâncias ao KMeans como features:** −0,001. Sem ganho.
 - Esta análise foi integrada no **nosso Notebook 4, secção 5.3** (KMeans, versão simplificada sobre a base de 339).
+- A comparação dos três métodos foi repetida com as 339 features finais: `scripts/exp_clustering.py` (`registo_experiencias.md`, secção 28).
 
 ---
 

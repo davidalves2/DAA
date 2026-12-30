@@ -476,6 +476,23 @@ Propostos pela Mariana. Não alteram o modelo final, por isso ficam fora dos not
 - **Decisão:** o modelo final da competição não muda (sub. 14). Para as anomalias, a lista principal (51 pessoas) é completada com a do modelo só com perfil (68 pessoas).
 - **Cautela:** o modelo só com perfil é mais fraco, por isso parte das novas anomalias pode ser erro dele.
 
+## 28. Clustering: KMeans, KMedoids e DBSCAN — 30/12/2026
+
+**Pergunta:** sem ver a idade, as pessoas formam grupos que coincidem com as 16 faixas? O Notebook 4 (secção 5.3) responde com o KMeans. Aqui comparamos três métodos, com código adaptado do Notebook 06 do Rui e as 339 features finais. Script: `experiencias/scripts/exp_clustering.py` (~15 s).
+
+Em cada uma das 5 partes, os grupos são formados só com o treino e as pessoas da validação são atribuídas depois. O alvo só serve para medir.
+
+| Método | ARI | Pureza | Grupos | Ruído |
+|---|---|---|---|---|
+| KMeans (k = 16) | 0,095 ± 0,004 | 23,4% | 16 | — |
+| KMedoids (k = 16, amostra de 2 000, 30 componentes SVD) | 0,075 ± 0,010 | 21,3% | 16 | — |
+| DBSCAN (`min_samples` = 5, `eps` ≈ 21,3) | 0,000 | 9,9% | 1 (quase todos) | 6,9% |
+
+- ARI: 0 = acaso, 1 = grupos iguais às faixas. Pureza: % de pessoas da faixa mais comum do seu grupo; com um só grupo seria 9,7%.
+- O `eps` do DBSCAN é o quantil 90% da distância ao 5.º vizinho, calculado no treino. Em 3 das 5 partes aparece um 2.º grupo, mas só com 5 ou 6 pessoas.
+- **Conclusão:** nenhum método reencontra as faixas. O DBSCAN junta quase toda a gente, ou seja, com estes parâmetros não há zonas densas separadas. Concorda com a secção 5.3 do Notebook 4.
+- O Rui usou 311 features e obteve valores quase iguais: KMeans 0,097, KMedoids 0,079 e DBSCAN 0,000 com 6,7% de ruído.
+
 ## Registo de submissões
 
 | # | Data | Modelo | Validação | Kaggle |

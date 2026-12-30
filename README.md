@@ -67,7 +67,7 @@ Notas sobre os dados:
 ## Experiências
 
 O que foi testado e não adotado, e porquê, está em `experiencias/`:
-- **`registo_experiencias.md`**: experiências do grupo, por ordem cronológica (secções 0–27), registo de submissões e lições.
+- **`registo_experiencias.md`**: experiências do grupo, por ordem cronológica (secções 0–28), registo de submissões e lições.
 - **`experiencias_rui.md`**: as cerca de 100 experiências do ramo do Rui, agrupadas por tema. Inclui:
   - a fuga de informação do *relabel* (sub. 11: 0,546 na validação, 0,48 no Kaggle);
   - a mistura com o TabPFN (sub. 13: 0,517 na validação, mas sem ganho no Kaggle e fora das técnicas das aulas);
