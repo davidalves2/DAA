@@ -454,6 +454,28 @@ Propostos pela Mariana. Não alteram o modelo final, por isso ficam fora dos not
 
 **Lição:** uma verificação estatística não substitui saber o que a variável significa.
 
+## 27. Anomalias sem as variáveis que revelam a idade (Notebook 4, secção 4.5) — 30/12/2026
+
+**A questão (levantada pela Mariana):** o enunciado pede para detetar pessoas cuja idade declarada não bate com o perfil biológico e de estilo de vida. O modelo principal usa perguntas feitas só a certas idades, que confirmam a idade registada e escondem essas anomalias.
+
+**O teste:** o mesmo modelo ordinal do Notebook 4 (5 sementes, 5 partes, limiar de 5%), sem essas variáveis. Decisão igual nas três versões: faixa mais provável se a confiança for ≥ 0,35, senão a mediana.
+
+| | Todas as features | Sem o bloco dos 55 | Só perfil |
+|---|---|---|---|
+| Features | 339 | 320 | 297 |
+| Macro F1 | 0,502 | 0,475 | 0,421 |
+| Previsões que cruzam os 55 | 4 | 548 | 868 |
+| **Anomalias** | **37** | **47** | **68** |
+| Das quais já na secção 4.2 | 37 | 26 | 22 |
+| Anomalias que cruzam os 55 | 4 | 19 | 35 |
+| Anomalias com erro ≥ 4 faixas | 17 | 27 | 50 |
+| Distância média (faixas) | 3,5 | 3,9 | 4,5 |
+
+- "Só perfil" retira também o módulo de saúde da mulher (só até aos ~55 anos) e `HH_ACT`/`HH_INACT` (só contam menores de 65).
+- 46 anomalias são novas. Em 22 delas, o modelo principal dava ≥ 50% de compatibilidade com a idade declarada.
+- **Decisão:** o modelo final da competição não muda (sub. 14). Para as anomalias, a lista principal (51 pessoas) é completada com a do modelo só com perfil (68 pessoas).
+- **Cautela:** o modelo só com perfil é mais fraco, por isso parte das novas anomalias pode ser erro dele.
+
 ## Registo de submissões
 
 | # | Data | Modelo | Validação | Kaggle |
