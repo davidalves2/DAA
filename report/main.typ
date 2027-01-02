@@ -115,7 +115,7 @@
 == Contextualização
 
 No âmbito da unidade curricular de Dados e Aprendizagem
-Automática, foi desenvolvido um projeto baseado nos dados
+Automática (Universidade do Minho, 2026), foi desenvolvido um projeto baseado nos dados
 do Inquérito Nacional de Saúde de 2019, realizado em
 Portugal. Este inquérito reúne informação sobre o estado de saúde, a presença de doenças crónicas, a autonomia, os hábitos de vida e as características socioeconómicas dos indivíduos.
 
@@ -1321,6 +1321,8 @@ para análise especializada.
 
 - INE (2020). _Inquérito Nacional de Saúde 2019_. Lisboa: Instituto Nacional
   de Estatística.
+- Universidade do Minho (2026). _Dados e Aprendizagem Automática: conteúdos da
+  unidade curricular_. Braga: Departamento de Informática.
 - Frank, E. e Hall, M. (2001). _A Simple Approach to Ordinal Classification_.
   European Conference on Machine Learning, LNCS 2167.
 - Chen, T. e Guestrin, C. (2016). _XGBoost: A Scalable Tree Boosting System_.
