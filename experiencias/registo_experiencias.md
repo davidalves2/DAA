@@ -158,7 +158,7 @@ Mesmos hiperparâmetros (pesquisa 1).
 | + idade mínima (**dados finais**) | 339 | **0,4742** | 0,0073 |
 | (seleção + idade mínima, sem contagens) | 335 | 0,4705 | — |
 
-- Confirmado no Notebook 2 (secção 7), com os mesmos valores.
+- Confirmado no Notebook 2 (secção 7); os valores da tabela são anteriores à correção da `IN26` (secção 26). Com a base corrigida, a última linha (339 features) dá 0,4688 no Notebook 2.
 - Diferenças da ordem do desvio padrão (0,004–0,009): tendências, não certezas.
 
 **Organização final dos dados:** `train_nb01.csv` → Notebook 2 → `train_nb02.csv` (339 variáveis + alvo). As versões intermédias v2/v3 foram eliminadas; as submissões 1–3 foram feitas com essas versões anteriores.

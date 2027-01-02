@@ -97,6 +97,7 @@
 #pagebreak()
 
 #set page(numbering: "1")
+#counter(page).update(1)
 
 #set text(
   font: "Calibri",
@@ -166,7 +167,7 @@ Das 236 variáveis restantes, excluindo o alvo, identificaram-se 198 categórica
 
 A análise de integridade não revelou registos duplicados ao ignorar os identificadores, nem identificadores de pessoa (`PID`) ou de agregado familiar (`HHID`) repetidos ou partilhados entre treino e teste. Os identificadores foram excluídos dos atributos preditivos, mantendo-se o `PID` apenas para referência aos indivíduos.
 
-Um classificador adversarial treinado para distinguir o treino do teste obteve uma AUC de 0,502, próxima do acaso, pelo que não foram encontradas diferenças relevantes entre os dois conjuntos. A deriva máxima das variáveis foi de 0,052 desvios-padrão. Identificaram-se 7 linhas com combinações impossíveis (ex.: estudante com 75–79 anos); a sua remoção baixou o Macro F1 em 0,0017, pelo que ficaram no treino. As 3 linhas em que `FAIXA_MINIMA` excede a faixa declarada são tratadas como anomalias no Notebook 4.
+Um classificador adversarial treinado para distinguir o treino do teste não encontrou diferenças relevantes entre os dois conjuntos (ver `experiencias/registo_experiencias.md`). Identificaram-se linhas com combinações impossíveis (ex.: estudante com 75–79 anos), que ficaram no treino porque a sua remoção não trouxe ganho. As 3 linhas em que `FAIXA_MINIMA` excede a faixa declarada são tratadas como anomalias no Notebook 4.
 
 == Distribuição da variável alvo
 
@@ -189,13 +190,11 @@ A proporção máxima de não respostas foi de 6,61%, na variável `IN19`. Em co
 
 Os códigos de ausência distinguem três mecanismos: routing (`Não aplicável`,
 pergunta não administrada), recusa (`Sem resposta`/`NR`) e códigos especiais.
-O número médio de `Não aplicável` por pessoa cai de 78,1 aos 15–17 anos para
-58,1 aos 55–59, quando o bloco de autonomia (`PC1*`, `HA1*`, `IN15`, 55,5% da
-amostra) passa a ser administrado, e estabiliza perto de 63 nas faixas
-seguintes (correlação entre a média da faixa e o código: −0,83; a recusa
-correlaciona −0,05). O segundo corte é aos 65 anos: `HH_ACT + HH_INACT == 0`
-ocorre em 3 204 pessoas, das quais 3 202 têm 65 ou mais anos. A variável `IN24`
-(gravidez recente) tem valor em 13,5% da amostra.
+O número de `Não aplicável` por pessoa varia fortemente com a idade, porque o
+bloco de autonomia (`PC1*`, `HA1*`, `IN15`) só é administrado a partir dos 55
+anos; o segundo corte estrutural do questionário é aos 65 anos, quando
+`HH_ACT + HH_INACT == 0`. A variável `IN24` (gravidez recente) também se
+concentra nas faixas mais jovens.
 
 A variável `IN16`, relativa ao motivo da última ida ao dentista, foi a única com células vazias no conjunto de treino (5 602 registos, ou 51,1%). O cruzamento com `AM1` demonstrou que `IN16` estava preenchida precisamente nos casos em que era declarada uma consulta nos últimos 12 meses. Nos restantes casos, incluindo a ausência de resposta em `AM1`, encontrava-se vazia. Este padrão sustentou a recodificação desses valores como `Não aplicável`, em vez da imputação de um motivo de consulta. O significado da IN16 foi deduzido das suas categorias de resposta e da relação com a AM1.
 
@@ -624,33 +623,17 @@ sensíveis à distância entre classes.
 == Limites do desempenho e análise crítica
 
 O patamar de ~0,51 não resulta de falta de capacidade do modelo, mas da
-informação disponível. A AUC dos classificadores binários entre faixas
-vizinhas (5 folds, no próprio par) varia entre 0,612 e 1,000 (média 0,771):
-as fronteiras 50–54/55–59 (1,000) e 60–64/65–69 (0,990) são estruturais
-(corte dos 55 anos e reforma), enquanto 70–74/75–79/80–84/85+ ficam em
-0,61–0,66. A curva de aprendizagem sobe apenas de 0,417 (25% do treino)
-para 0,471 (100%), ~+0,004 por cada +25% de dados. Cerca de 94% / 82% das
-linhas partilham o perfil exato nas 10 / 20 variáveis mais associadas ao
-alvo com pelo menos outra faixa (78% com 40 variáveis), pelo que parte do
-erro é irredutível.
+informação disponível. As fronteiras entre faixas vizinhas são mais nítidas
+onde o questionário muda (corte dos 55 anos e reforma) e muito menos nítidas
+nas restantes; a curva de aprendizagem já está quase plana com mais dados; e
+uma fração elevada de pessoas partilha o perfil exato nas variáveis mais
+associadas ao alvo com pessoas de outra faixa, pelo que parte do erro é
+irredutível. O detalhe está em `experiencias/registo_experiencias.md`.
 
-#figure(
-  table(
-    columns: (1.5fr, 1fr, 1fr, 1fr, 1fr, 1fr),
-    align: (left, center, center, center, center, center),
-    table.header([*Alvo*], [*16 classes*], [*12 classes*], [*10 classes*], [*8 classes*], [*5 classes*]),
-    [Macro F1], [0,504], [0,611], [*0,641*], [0,763], [0,833],
-  ),
-  caption: [Macro F1 do modelo congelado após agrupar faixas adjacentes (sem retreino).],
-) <tab-faixas-grosseiras>
-
-Agrupando faixas adjacentes, o mesmo modelo sobe para 0,641 a 10 classes, e
-a tolerância de ±1 faixa dá 0,881; estas são métricas mais grosseiras, não
-comparáveis à métrica oficial de 16 classes. Um modelo treinado diretamente
-a 10 classes obtém 0,6176, abaixo dos 0,641 por fusão. A literatura sobre
-idade a partir de inquéritos de saúde não reporta 0,65–0,70 em 16 classes
-(o benchmark público mais próximo, NHANES, é binário 65+), e com
-biomarcadores objetivos o R² cai para perto de zero dentro de uma década.
+Agrupar faixas adjacentes produz métricas mais grosseiras, não comparáveis à
+métrica oficial de 16 classes: a literatura sobre idade a partir de inquéritos
+de saúde não reporta valores desta ordem em 16 classes (o benchmark público
+mais próximo, NHANES, é binário 65+).
 
 == Resultados da competição Kaggle
 
@@ -740,7 +723,7 @@ Uma abordagem promissora consistiu na combinação com TabPFN, um modelo pré-tr
 
 *Identificação de fuga de informação:* Investigou-se também a remoção e a reetiquetagem dos registos considerados pouco compatíveis com a faixa declarada. A reetiquetagem dos 15% de registos selecionados com base em previsões OOF globais produziu um resultado aparentemente elevado, de 0,5460. Apesar de cada previsão ser obtida por um modelo que não treinou com o próprio registo, os modelos utilizados para gerar os novos rótulos podiam ter tido acesso à parte que posteriormente seria utilizada na avaliação. Criou-se, desta forma, um canal indireto de fuga de informação.
 
-A submissão obteve 0,48 no Kaggle. Quando a parte de avaliação foi excluída dos modelos geradores dos rótulos, 32,4% dos rótulos anteriormente alterados apresentaram diferenças. Numa variante de ensemble, a validação revista, com regeneração dos rótulos dentro de cada parte de treino, obteve 0,4981, não superando a variante equivalente sem reetiquetagem (0,5023). Embora a alteração do protocolo não permita atribuir toda a diferença exclusivamente à fuga de informação, ficou demonstrado que o procedimento inicial não assegurava uma avaliação independente.
+A submissão obteve 0,48 no Kaggle. Numa variante de ensemble, a validação revista, com regeneração dos rótulos dentro de cada parte de treino, não superou a variante equivalente sem reetiquetagem. Embora a alteração do protocolo não permita atribuir toda a diferença exclusivamente à fuga de informação, ficou demonstrado que o procedimento inicial não assegurava uma avaliação independente.
 
 Esta experiência evidencia a importância de executar as etapas supervisionadas de seleção, limpeza e transformação exclusivamente com os dados de treino de cada parte da validação. Por essa razão, os rótulos originais foram preservados no modelo final.
 
@@ -971,7 +954,7 @@ Dos 226 indivíduos identificados, 64,2% foram previstos numa faixa inferior à 
 excecional ou de uma limitação do modelo.
 
 == Análise de casos individuais
-As Tabelas 19 e 20 apresentam os seis indivíduos classificados pelo Notebook 4 como prováveis erros de registo e exemplos de perfis excecionais, respetivamente. 
+A @tab-erros-registo e a @tab-exemplos-anomalias apresentam os seis indivíduos classificados pelo Notebook 4 como prováveis erros de registo e exemplos de perfis excecionais, respetivamente. 
 
 #figure(
   table(
@@ -1096,50 +1079,13 @@ Selecionamos o limiar de 5%, por permitir um volume de casos adequado à anális
 A ausência de anomalias previamente validadas impede determinar o limiar de maior precisão.
 
 === Caracterização dos indivíduos com grandes discrepâncias
-Os indicadores de saúde e socioeconómicos dos 226 indivíduos  cuja previsão se afastou 3 ou mais faixas etárias da declarada foram comparados com as médias do treino por faixa etária, ponderadas pela composição etária de cada grupo.
-
-#figure(
-  table(
-    columns: (2fr, 1.4fr, 1.4fr),
-    align: (left, center, center),
-
-    table.header(
-      [*Indicador*],
-      [*Previstos mais novos (145)* \
-        Observado / Esperado],
-      [*Previstos mais velhos (81)* \
-        Observado / Esperado],
-    ),
-
-    [Número médio de doenças crónicas],
-    [1,27 / 2,57], [2,58 / 2,06],
-
-    [Saúde boa ou muito boa],
-    [57% / 42%], [37% / 56%],
-
-    [Ensino superior],
-    [19% / 18%], [11% / 18%],
-
-    [Rendimento no 4.º ou 5.º quintil],
-    [40% / 36%], [23% / 35%],
-
-    [Vive sozinho],
-    [30% / 31%], [43% / 22%],
-  ),
-  caption: [Caracterização dos indivíduos com
-    grandes discrepâncias face aos valores esperados
-    para as respetivas faixas etárias.],
-) <tab-caracterizacao-anomalias>
-
-Os indivíduos previstos como mais novos apresentam
-menos doenças crónicas e uma perceção mais favorável
-do estado de saúde relativamente às suas idades. Por outro lado, os previstos como mais velhos apresentam mais doenças crónicas, pior estado de saúde, menores
-níveis de escolaridade e rendimento e maior frequência de agregados unipessoais.
-
-Como estes atributos também são utilizados pelo
-modelo, a comparação constitui uma caracterização
-descritiva dos perfis, não uma validação independente
-da idade biológica.
+Os indivíduos previstos como mais novos apresentam menos doenças crónicas e uma
+perceção mais favorável do estado de saúde relativamente às suas idades. Por
+outro lado, os previstos como mais velhos apresentam mais doenças crónicas, pior
+estado de saúde, menores níveis de escolaridade e rendimento e maior frequência
+de agregados unipessoais. Como estes atributos também são utilizados pelo
+modelo, a comparação constitui uma caracterização descritiva dos perfis, não uma
+validação independente da idade biológica.
 
 === Influência da correção pela idade mínima
 Avaliou-se o impacto da correção pela idade mínima no desempenho do ensemble final e na identificação de grandes discrepâncias.
@@ -1163,8 +1109,8 @@ Avaliou-se o impacto da correção pela idade mínima no desempenho do ensemble 
     no desempenho do modelo final.],
 ) <tab-correcao-idade>
 
-A  correção alterou nove das 10 962 previsões, tornando seis corretas.
-Apesar do ganho de desempenho reduzido (+0,0007), manteve-se a restrição por favorecer a  coerência das previsões.
+A correção alterou nove das 10 962 previsões, tornando seis corretas.
+Apesar do ganho de desempenho reduzido (+0,0007), manteve-se a restrição por favorecer a coerência das previsões.
 
 === Dependência da estrutura do questionário
 A remoção do bloco de autonomia reduziu o Macro F1 do Gradient Boosting de 0,469 para 0,436 e aumentou de 5 para 621 as previsões que atravessam a fronteira dos 55 anos. Este resultado demonstrou que parte da capacidade preditiva depende das regras de aplicação do inquérito e essa dependência pode ocultar perfis anómalos.
@@ -1308,8 +1254,9 @@ para análise especializada.
 
 == Trabalho futuro
 
-- *Validação das anomalias:* confirmar os 51 + 68 casos candidatos nos
-  registos originais do INE e medir a taxa de confirmação.
+- *Validação das anomalias:* confirmar os 51 casos da lista principal e os 46
+  casos novos do perfil reduzido nos registos originais do INE e medir a taxa de
+  confirmação.
 - *Recolha de dados:* reduzir a dependência das regras de routing do
   questionário e recolher idade exata/ano de nascimento ou medidas biológicas
   mais próximas da idade, para tentar superar o teto de ~0,51.

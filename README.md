@@ -19,7 +19,11 @@ Trabalho prático de grupo de **Dados e Aprendizagem Automática** (Universidade
 │   ├── Notebook_02.ipynb            codificação, seleção e criação de features
 │   ├── Notebook_03.ipynb            treino, comparação e otimização de modelos; submissões
 │   └── Notebook_04.ipynb            interpretabilidade (SHAP), anomalias, caracterização, clustering
-├── submissions/                     submissões ao Kaggle: sub01 a sub07 e sub14 (modelo final)
+├── report/
+│   ├── main.typ                     fonte do relatório (Typst)
+│   ├── main.pdf                     relatório final
+│   └── Imagens/                     figuras usadas no relatório
+├── submissions/                     submissões ao Kaggle: sub01 a sub07, sub11 a sub14 (sub14 = modelo final)
 └── experiencias/
     ├── registo_experiencias.md      todas as experiências do grupo, com números e decisões
     ├── experiencias_rui.md          resumo das experiências do ramo do Rui (rui-1 / gpu)
