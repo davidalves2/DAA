@@ -9,18 +9,20 @@
 )
 
 #set text(
-  font: "Arial",
+  font: "Calibri",
   size: 11pt,
 )
 
-#show figure.caption: set text(size: 9pt)
+#show figure.caption: set text(size: 8.5pt)
+#show table: set text(size: 9pt)
+#set table(inset: 2pt)
 
 // CAPA
 
 #align(center)[
 
   // Logótipo da Universidade do Minho
-  #image("Imagens/Logo.PNG", width: 6.5cm)
+  #image("Imagens/EEUM_logo.png", width: 5cm)
 
   #v(1.6cm)
 
@@ -97,14 +99,15 @@
 #set page(numbering: "1")
 
 #set text(
-  font: "Arial",
+  font: "Calibri",
   size: 11pt,
   lang: "pt",
 )
 
 #set par(
   justify: true,
-  leading: 0.65em,
+  leading: 0.58em,
+  spacing: 0.6em,
 )
 
 = Introdução
@@ -144,15 +147,17 @@ Assim, definimos os seguintes objetivos:
 - Avaliar criticamente os resultados obtidos e garantir
   a reprodutibilidade da metodologia aplicada.
 
-A metodologia aplicada foi organizada em etapas
-sucessivas de compreensão e preparação dos dados,
-engenharia de atributos, desenvolvimento e validação dos modelos, interpretação dos resultados e identificação de perfis anómalos. O processo foi iterativo, permitindo rever decisões de preparação e modelação com base nos resultados experimentais.
+A metodologia aplicada foi organizada em etapas sucessivas de compreensão e preparação dos dados, engenharia de atributos, desenvolvimento e validação dos modelos, interpretação dos resultados e identificação de perfis anómalos. O processo foi iterativo, permitindo rever decisões de preparação e modelação com base nos resultados experimentais.
 
 = Análise Exploratória dos Dados
 
 == Caracterização do conjunto de dados
 
-O conjunto de dados disponibilizado é constituído por 14 617 indivíduos, distribuídos por um conjunto de treino com 10 962 registos e um conjunto de teste com 3 655 registos. Na versão inicial, o conjunto de treino contém 238 colunas, incluindo a variável alvo `AGE_RANGE`. O conjunto de teste contém as mesmas colunas, à exceção da variável alvo, cuja classificação se pretende prever.
+O conjunto de dados disponibilizado é constituído por 14 617 indivíduos, distribuídos por um conjunto de treino com 10 962 registos e um conjunto de teste com 3 655 registos. Na versão inicial, o conjunto de treino contém 237 colunas, incluindo a variável alvo `AGE_RANGE`. O conjunto de teste contém as mesmas colunas, à exceção da variável alvo, cuja classificação se pretende prever.
+
+O INS 2019 (INE, 2020) abrangeu 22 191 alojamentos e obteve 14 617 respostas
+válidas (taxa global de 65,9%), recolhidas entre setembro de 2019 e janeiro
+de 2020, na população residente com 15 ou mais anos.
 
 As variáveis abrangem diferentes dimensões do perfil dos indivíduos, nomeadamente características sociodemográficas, situação profissional, composição do agregado familiar, estado de saúde, doenças crónicas, autonomia e hábitos de vida.
 
@@ -161,14 +166,14 @@ Das 236 variáveis restantes, excluindo o alvo, identificaram-se 198 categórica
 
 A análise de integridade não revelou registos duplicados ao ignorar os identificadores, nem identificadores de pessoa (`PID`) ou de agregado familiar (`HHID`) repetidos ou partilhados entre treino e teste. Os identificadores foram excluídos dos atributos preditivos, mantendo-se o `PID` apenas para referência aos indivíduos.
 
-Uma validação adversária, que tenta distinguir o treino do teste, obteve uma AUC de 0,502, próxima do acaso, pelo que não foram encontradas diferenças relevantes entre os dois conjuntos.
+Um classificador adversarial treinado para distinguir o treino do teste obteve uma AUC de 0,502, próxima do acaso, pelo que não foram encontradas diferenças relevantes entre os dois conjuntos. A deriva máxima das variáveis foi de 0,052 desvios-padrão. Identificaram-se 7 linhas com combinações impossíveis (ex.: estudante com 75–79 anos); a sua remoção baixou o Macro F1 em 0,0017, pelo que ficaram no treino. As 3 linhas em que `FAIXA_MINIMA` excede a faixa declarada são tratadas como anomalias no Notebook 4.
 
 == Distribuição da variável alvo
 
 A variável `AGE_RANGE` é ordinal e assume 16 classes, codificadas de 0 a 15, correspondentes a intervalos etários desde os 15–17 anos até aos 85 ou mais anos.
 
 #figure(
-image("Imagens/distribuicao_alvo.png", width: 100%),
+image("Imagens/distribuicao_alvo.png", width: 75%),
   caption: [Distribuição das faixas etárias no conjunto de treino.],
 ) <fig-distribuicao-alvo>
 
@@ -181,6 +186,16 @@ A utilização do Macro F1-Score é particularmente relevante neste contexto, um
 A análise revelou que a ausência de informação não se encontra representada exclusivamente por células vazias. Foram identificadas 213 colunas com os códigos `Sem resposta` ou `NR` e 109 com o código `Não aplicável`, no conjunto de treino. A primeira situação corresponde à ausência de uma resposta, enquanto a segunda representa a não aplicabilidade da pergunta ao indivíduo.
 
 A proporção máxima de não respostas foi de 6,61%, na variável `IN19`. Em contraste, algumas perguntas de seguimento apresentam proporções muito elevadas de não aplicabilidade, atingindo 99,94% em `IN13`. Assim, eliminar indiscriminadamente estas respostas poderia provocar uma perda de informação acerca do perfil dos indivíduos e da própria estrutura do questionário.
+
+Os códigos de ausência distinguem três mecanismos: routing (`Não aplicável`,
+pergunta não administrada), recusa (`Sem resposta`/`NR`) e códigos especiais.
+O número médio de `Não aplicável` por pessoa cai de 78,1 aos 15–17 anos para
+58,1 aos 55–59, quando o bloco de autonomia (`PC1*`, `HA1*`, `IN15`, 55,5% da
+amostra) passa a ser administrado, e estabiliza perto de 63 nas faixas
+seguintes (correlação entre a média da faixa e o código: −0,83; a recusa
+correlaciona −0,05). O segundo corte é aos 65 anos: `HH_ACT + HH_INACT == 0`
+ocorre em 3 204 pessoas, das quais 3 202 têm 65 ou mais anos. A variável `IN24`
+(gravidez recente) tem valor em 13,5% da amostra.
 
 A variável `IN16`, relativa ao motivo da última ida ao dentista, foi a única com células vazias no conjunto de treino (5 602 registos, ou 51,1%). O cruzamento com `AM1` demonstrou que `IN16` estava preenchida precisamente nos casos em que era declarada uma consulta nos últimos 12 meses. Nos restantes casos, incluindo a ausência de resposta em `AM1`, encontrava-se vazia. Este padrão sustentou a recodificação desses valores como `Não aplicável`, em vez da imputação de um motivo de consulta. O significado da IN16 foi deduzido das suas categorias de resposta e da relação com a AM1.
 
@@ -210,7 +225,7 @@ número de anos decorridos até à entrevista. Contudo, correlações calculadas
 Para os atributos categóricos, calculou-se a diferença entre os valores médios da classe etária associados à resposta mais jovem e à mais velha, considerando apenas categorias com pelo menos 30 registos. A situação profissional (MAINSTAT) apresentou a maior amplitude (11,2 classes: a classe média é 1,2 nos estudantes e 12,4 nos reformados), seguida de diversas perguntas de autonomia. Destacaram-se também o estado civil (7,4), a escolaridade (6,7) e a saúde autoavaliada (6,6).
 
 #figure(
-image("Imagens/relacao_categoricas.png", width: 100%),
+image("Imagens/relacao_categoricas.png", width: 80%),
   caption: [Distribuição das respostas das quatro variáveis
     categóricas com maior amplitude etária.],
 ) <fig-relacao-categoricas>
@@ -311,7 +326,7 @@ A compatibilidade das variáveis candidatas foi avaliada
 por comparação com o limite superior da faixa etária
 declarada. As variáveis `IN25` e `IN26` foram excluídas
 desta construção por representarem durações em semanas,
-e não idades ou durações em anos. Numa primeira versão, a IN26 foi usada como idade, por ter passado na verificação estatística. Ao confirmar o seu significado, foi retirada e os modelos foram treinados de novo.
+e não idades ou durações em anos. A verificação contra o limite superior da faixa não encontrou violações em `IN2`, `IN3`, `IN4`, `IN45` e `IN47`, registou 3 casos em 1 476 (0,2%) para `IN24 + 15`, 28 em 1 000 (2,8%) para `IN25` e 1 em 1 334 para `IN26`, que representa semanas de gravidez na primeira consulta e não uma idade (continua como atributo normal). Numa primeira versão, a IN26 foi usada como idade, por ter passado na verificação estatística. Ao confirmar o seu significado, foi retirada e os modelos foram treinados de novo.
 
 O atributo `IDADE_MINIMA` corresponde ao máximo entre
 os valores disponíveis das candidatas, com um mínimo
@@ -360,6 +375,14 @@ O desempenho dos modelos foi avaliado através de validação cruzada estratific
 A métrica principal foi o Macro F1-Score, correspondente à média aritmética dos valores de F1 de cada classe, sem ponderação pela sua frequência. Complementarmente, analisaram-se o acerto exato, a proporção de previsões a uma faixa ou menos da correta e a variabilidade entre as cinco partes. Nos modelos em que foi utilizada a normalização, o `StandardScaler` foi integrado num _pipeline_, sendo ajustado aos dados de treino de cada parte.
 
 Para avaliar novas abordagens, foram ainda realizadas experiências exploratórias numa divisão 80/20 do treino, seguindo-se a validação cruzada dos candidatos mais promissores. Verificou-se que melhorias observadas numa única divisão nem sempre se mantinham nas cinco partes, pelo que a seleção não se baseou exclusivamente nessa avaliação inicial.
+
+Toda a transformação supervisionada (seleção de atributos, codificação alvo,
+limiar de decisão) é ajustada apenas nas quatro partes de treino de cada parte;
+o limiar de decisão é escolhido por validação interna. Os classificadores de
+boosting/ordinal usam `compute_sample_weight('balanced', y)`; os restantes usam
+`class_weight='balanced'` quando aplicável. O ruído de uma única medição
+(variação de ordem/semente no holdout) é ±0,007, pelo que diferenças abaixo de
+~0,01 são tratadas como ruído e não como ganho.
 
 Os resultados de validação apresentados correspondem ao desempenho observado durante o desenvolvimento, e não a uma estimativa completamente independente da seleção de hiperparâmetros e variantes. Para uma avaliação adicional sem este efeito de seleção, seria necessário reservar um conjunto independente ou recorrer a uma validação cruzada integralmente aninhada.
 
@@ -461,7 +484,7 @@ capacidade de generalização.
   de hiperparâmetros dos restantes modelos.],
 ) <tab-hiperparametros-adicionais>
 
-A pesquisa de hiperparâmetros do XGBoost incluiu
+A pesquisa de hiperparâmetros do XGBoost (Chen e Guestrin, 2016) incluiu
 84 variantes. Apesar de algumas configurações
 apresentarem pequenas melhorias, estas não foram
 consideradas suficientemente consistentes para
@@ -493,7 +516,7 @@ O XGBoost ordinal, agregado sobre cinco sementes, obteve 0,4995 de Macro F1, fac
 
 Numa primeira abordagem, combinaram-se probabilidades de classificação com a previsão de um HistGradientBoostingRegressor. Quando a confiança máxima do XGBoost ordinal era inferior a 0,35, utilizava-se a faixa obtida a partir da previsão do regressor, arredondada e limitada ao intervalo de classes válido. A combinação, correspondente à submissão 6, obteve um Macro F1 de 0,5024, utilizando o regressor em 11,1% dos casos de validação.
 
-O modelo final, correspondente à submissão 14, combina três famílias de classificadores ordinais. Cada família agrega as probabilidades de várias sementes, sendo posteriormente calculada a média com pesos iguais das três famílias. Foram treinados 165 classificadores binários (15 fronteiras multiplicadas por 11 sementes distribuídas pelas famílias).
+O modelo final, correspondente à submissão 14, combina três famílias de classificadores ordinais (XGBoost, LightGBM e HistGradientBoosting; Ke et al., 2017; Pedregosa et al., 2011). Cada família agrega as probabilidades de várias sementes, sendo posteriormente calculada a média com pesos iguais das três famílias. Foram treinados 165 classificadores binários (15 fronteiras multiplicadas por 11 sementes distribuídas pelas famílias).
 
 #figure(
   table(
@@ -544,7 +567,7 @@ selecionado em cada parte da validação cruzada.
 
 == Análise dos erros de classificação
 #figure(
-  image("Imagens/matriz_confusao_sub14.png", width: 85%),
+  image("Imagens/matriz_confusao_sub14.png", width: 70%),
   caption: [
     Matriz de confusão normalizada do ensemble ordinal
     final, obtida através das previsões OOF com os
@@ -598,6 +621,37 @@ a pertinência de considerar a estrutura ordinal do
 problema e de complementar o Macro F1 com métricas
 sensíveis à distância entre classes.
 
+== Limites do desempenho e análise crítica
+
+O patamar de ~0,51 não resulta de falta de capacidade do modelo, mas da
+informação disponível. A AUC dos classificadores binários entre faixas
+vizinhas (5 folds, no próprio par) varia entre 0,612 e 1,000 (média 0,771):
+as fronteiras 50–54/55–59 (1,000) e 60–64/65–69 (0,990) são estruturais
+(corte dos 55 anos e reforma), enquanto 70–74/75–79/80–84/85+ ficam em
+0,61–0,66. A curva de aprendizagem sobe apenas de 0,417 (25% do treino)
+para 0,471 (100%), ~+0,004 por cada +25% de dados. Cerca de 94% / 82% das
+linhas partilham o perfil exato nas 10 / 20 variáveis mais associadas ao
+alvo com pelo menos outra faixa (78% com 40 variáveis), pelo que parte do
+erro é irredutível.
+
+#figure(
+  table(
+    columns: (1.5fr, 1fr, 1fr, 1fr, 1fr, 1fr),
+    align: (left, center, center, center, center, center),
+    table.header([*Alvo*], [*16 classes*], [*12 classes*], [*10 classes*], [*8 classes*], [*5 classes*]),
+    [Macro F1], [0,504], [0,611], [*0,641*], [0,763], [0,833],
+  ),
+  caption: [Macro F1 do modelo congelado após agrupar faixas adjacentes (sem retreino).],
+) <tab-faixas-grosseiras>
+
+Agrupando faixas adjacentes, o mesmo modelo sobe para 0,641 a 10 classes, e
+a tolerância de ±1 faixa dá 0,881; estas são métricas mais grosseiras, não
+comparáveis à métrica oficial de 16 classes. Um modelo treinado diretamente
+a 10 classes obtém 0,6176, abaixo dos 0,641 por fusão. A literatura sobre
+idade a partir de inquéritos de saúde não reporta 0,65–0,70 em 16 classes
+(o benchmark público mais próximo, NHANES, é binário 65+), e com
+biomarcadores objetivos o R² cai para perto de zero dentro de uma década.
+
 == Resultados da competição Kaggle
 
 Ao longo do desenvolvimento foram efetuadas diferentes submissões, permitindo avaliar o desempenho no conjunto de teste através da pontuação pública da competição.
@@ -622,11 +676,11 @@ Ao longo do desenvolvimento foram efetuadas diferentes submissões, permitindo a
   caption: [Resultados de validação e pontuações públicas observadas nas submissões.
   
   #super[a] Valor tendencioso por fuga de informação
-  (secção 5.4).
+  (secção 5.5).
   ],
 ) <tab-submissoes>
 
-A submissão 14 registou a melhor pontuação pública observada (0,51). As submissões 12 e 13 apresentaram resultados superiores na validação, mas essa vantagem não se refletiu na pontuação pública. A diferença entre o desempenho de validação e o resultado do Kaggle deve ser interpretada considerando a seleção de variantes, a variabilidade do subconjunto avaliado e a precisão de apresentação da pontuação.
+A submissão 14 igualou a melhor pontuação pública observada (0,51), tal como a submissão 7. As submissões 12 e 13 apresentaram resultados superiores na validação, mas essa vantagem não se refletiu na pontuação pública. A diferença entre o desempenho de validação e o resultado do Kaggle deve ser interpretada considerando a seleção de variantes, a variabilidade do subconjunto avaliado e a precisão de apresentação da pontuação. Em 2 000 reamostragens bootstrap de 1 097 pessoas, as previsões da sub07 dariam 0,506 ± 0,016 (IC 95% [0,476; 0,537]); o mesmo modelo mostraria ≥ 0,52 em cerca de 30% dos casos, pelo que a tabela pública não distingue diferenças abaixo de ~0,02.
 
 A submissão 14 foi selecionada como modelo final, correspondendo à arquitetura da submissão 7
 treinada após a correção da idade mínima. Ambas obtiveram uma pontuação pública de 0,51
@@ -634,7 +688,7 @@ no Kaggle.
 
 == Experiências e abordagens não adotadas
 
-Foram testadas várias alternativas para melhorar o desempenho. As experiências incluiram a afinação de modelos, representação dos dados, combinação de previsões e a seleção automática de atributos e pesos.
+Foram testadas várias alternativas para melhorar o desempenho. As experiências incluíram a afinação de modelos, representação dos dados, combinação de previsões e a seleção automática de atributos e pesos.
 
 #figure(
   table(
@@ -694,14 +748,14 @@ Esta experiência evidencia a importância de executar as etapas supervisionadas
 
 == Importância global dos atributos
 
-A análise de interpretabilidade foi conduzida através de valores SHAP (_SHapley Additive exPlanations_), que quantificam o contributo dos atributos para a pontuação de cada classe, relativamente a um valor de referência. Os valores permitem analisar previsões individuais e, através da agregação dos valores absolutos, identificar os atributos que mais contribuem para as decisões do modelo.
+A análise de interpretabilidade foi conduzida através de valores SHAP (_SHapley Additive exPlanations_; Lundberg e Lee, 2017), que quantificam o contributo dos atributos para a pontuação de cada classe, relativamente a um valor de referência. Os valores permitem analisar previsões individuais e, através da agregação dos valores absolutos, identificar os atributos que mais contribuem para as decisões do modelo.
 
 Devido à complexidade do ensemble final, utilizou-se um XGBoost multiclasse treinado com os mesmos 339 atributos como modelo de referência para a interpretabilidade global e por classe. Foram ainda explicados classificadores binários individuais da formulação ordinal. Os resultados SHAP não constituem, por isso, uma decomposição direta das decisões dos 165 classificadores do ensemble.
 
 Os valores foram calculados numa amostra estratificada de aproximadamente 2 000 indivíduos, através de TreeSHAP. Para obter a importância global, calculou-se a média dos valores absolutos de SHAP, agregando as 16 classes e as categorias _one-hot_ da mesma variável de origem.
 
 #figure(
-  image("Imagens/shap_global.png", width: 80%),
+  image("Imagens/shap_global.png", width: 65%),
   caption: [Importância global dos atributos segundo
     os valores SHAP.],
 ) <fig-shap-global>
@@ -762,24 +816,36 @@ Para completar a análise do modelo, calcularam-se 18 indicadores descritivos po
 
 #figure(
   table(
-    columns: (0.75fr, 3.25fr),
-    align: left,
-    table.header([*Faixas*], [*Características predominantes*]),
-    [15–17], [Predomínio de estudantes (99%), agregados maiores, saúde boa ou muito boa em 91% e elevada prática de desporto (77%).],
-    [18–24], [Transição do ensino para a atividade profissional; aos 20–24, 46% estão empregados e 39% são estudantes.],
-    [25–49], [Emprego, constituição de família e presença de crianças no agregado; a proporção de empregados atinge 87% aos 35–39.],
-    [50–54], [Predomínio do emprego, diminuição da presença de crianças no agregado e aumento das doenças crónicas declaradas.],
-    [55–64], [Transição para a reforma e início da aplicação sistemática das perguntas de autonomia.],
-    [65–74], [Predomínio da reforma, aumento da viuvez e do número de doenças crónicas.],
-    [75+], [Maior frequência de viuvez, agregados unipessoais e dificuldades nas atividades diárias; aos 85+, 58% vivem sozinhos.],
+    columns: (0.65fr, 0.5fr, 0.65fr, 0.6fr, 0.65fr, 0.65fr, 0.65fr, 0.6fr, 0.6fr, 0.55fr),
+    align: (left, center, center, center, center, center, center, center, center, center),
+    table.header(
+      [*Faixa*], [*n*], [*Mulh. %*], [*Sup. %*], [*Estud. %*], [*Empreg. %*],
+      [*Reform. %*], [*Saúde boa %*], [*Doenças*], [*F1*],
+    ),
+    [15–17], [207], [53,6], [0,0], [98,6], [0,5], [0,0], [91,3], [0,65], [0,864],
+    [18–19], [172], [47,1], [1,2], [75,6], [10,5], [0,0], [89,0], [0,48], [0,466],
+    [20–24], [399], [51,1], [21,3], [38,8], [46,1], [0,0], [83,2], [0,71], [0,628],
+    [25–29], [377], [54,1], [31,6], [6,4], [75,3], [0,3], [84,6], [0,75], [0,432],
+    [30–34], [449], [59,5], [29,2], [1,1], [82,0], [0,0], [80,2], [0,88], [0,344],
+    [35–39], [647], [56,6], [28,7], [0,5], [86,7], [0,0], [75,4], [1,03], [0,383],
+    [40–44], [859], [55,3], [31,4], [0,0], [85,0], [0,5], [68,5], [1,28], [0,400],
+    [45–49], [862], [54,8], [23,9], [0,1], [82,6], [0,8], [55,2], [1,60], [0,418],
+    [50–54], [905], [57,3], [18,5], [0,2], [76,7], [2,1], [47,5], [2,20], [0,652],
+    [55–59], [1 014], [52,8], [13,3], [0,3], [67,9], [6,8], [42,1], [2,44], [0,682],
+    [60–64], [1 062], [58,6], [11,7], [0,1], [40,6], [31,4], [32,7], [3,19], [0,685],
+    [65–69], [1 040], [54,3], [11,6], [0,0], [13,8], [72,2], [29,2], [3,43], [0,547],
+    [70–74], [1 000], [58,8], [7,4], [0,0], [2,3], [90,4], [19,1], [3,80], [0,380],
+    [75–79], [823], [63,4], [6,3], [0,1], [1,2], [88,7], [12,6], [4,28], [0,355],
+    [80–84], [650], [62,8], [3,7], [0,0], [0,2], [90,6], [13,4], [4,45], [0,408],
+    [85+], [496], [63,5], [5,0], [0,2], [0,4], [89,9], [12,5], [4,26], [0,480],
   ),
-  caption: [Síntese descritiva dos principais perfis etários observados.],
+  caption: [Caracterização das 16 faixas por indicadores da amostra e F1 na previsão OOF.],
 ) <tab-perfis-etarios>
 
 A saúde autoavaliada como boa ou muito boa diminui de 91% nos 15–17 anos para 12% nos 85 ou mais anos, enquanto o número médio de doenças crónicas declaradas aumenta de 0,7 para 4,3. Nas classes em que as perguntas de autonomia se aplicam, as dificuldades tornam-se mais frequentes com a idade. A transição estudo–trabalho–reforma e a composição familiar ajudam a explicar as diferenças sociais identificadas.
 
 #figure(
-  image("Imagens/perfil_faixas.png", width: 100%),
+  image("Imagens/perfil_faixas.png", width: 78%),
   caption: [Caracterização das faixas etárias através
     de indicadores sociodemográficos, de saúde
     e de hábitos de vida.],
@@ -810,7 +876,7 @@ Para aprofundar esta análise, compararam-se KMeans, KMedoids e DBSCAN na base f
     em validação cruzada com os 339 atributos finais.],
 ) <tab-clustering>
 
-O DBSCAN formou essencialmente um único grupo e classificou cerca de 6,9% dos registos como ruído. O ARI e a pureza foram calculados excluindo os registos classificados como ruído. Nenhum dos métodos, nas configurações experimentadas, recuperou satisfatoriamente as faixas etárias reais.
+O DBSCAN formou essencialmente um único grupo e classificou cerca de 6,9% dos registos como ruído. O ARI e a pureza foram calculados excluindo os registos classificados como ruído. Nenhum dos métodos, nas configurações experimentadas, recuperou satisfatoriamente as faixas etárias reais. Com k = 2, o KMeans separa quase exatamente o corte dos 55 anos (98,1% vs 13,8% de pessoas com 55+); com k = 16, só as pontas (15–17 e 85+) formam grupos próprios e a faixa mais comum de um grupo nunca chega a 48%.
 
 Estes resultados são consistentes com os obtidos anteriormente na base alternativa de 311 atributos, reforçando a conclusão de que as faixas etárias não correspondem a grupos naturais claramente separados no espaço dos atributos.
 
@@ -829,7 +895,7 @@ compatibilidade probabilística, definida como a soma
 das probabilidades atribuídas à faixa etária declarada
 e às respetivas faixas adjacentes.
 Foram sinalizados pelo modelo os indivíduos cuja
-medida de compatibilidade era inferior a 0,05.
+medida de compatibilidade era inferior a 0,05. A esta soma chamou-se `P_DECLARADA`.
 
 A segunda abordagem utilizou as previsões do ensemble
 ordinal final, correspondente à submissão 14, considerando
@@ -837,11 +903,11 @@ como candidatos a perfis anómalos os indivíduos com
 uma discrepância de pelo menos três faixas etárias
 entre o valor declarado e o previsto.
 
-A terceira abordagem procurou reduzir a dependência dos modelos relativamente às regras de aplicação do questionário. Para tal, foram treinados modelos ordinais com conjuntos reduzidos de atributos, excluindo variáveis cuja aplicabilidade ou construção fornece informação direta ou indireta sobre a idade registada. Pretendeu-se, desta forma, identificar discrepâncias entre os perfis dos indivíduos e as respetivas faixas declaradas que poderiam permanecer ocultas no modelo original.
+A terceira abordagem procurou reduzir a dependência dos modelos relativamente às regras de aplicação do questionário. Para tal, foram treinados modelos ordinais com conjuntos reduzidos de atributos, excluindo variáveis cuja aplicabilidade ou construção fornece informação direta ou indireta sobre a idade registada (bloco dos 55 anos, módulo de saúde da mulher, `HH_ACT`/`HH_INACT`). Pretendeu-se, desta forma, identificar discrepâncias entre os perfis dos indivíduos e as respetivas faixas declaradas que poderiam permanecer ocultas no modelo original.
 
 == Identificação e classificação das anomalias
 A análise probabilística identificou 37 indivíduos, dos quais 21 foram previstos como mais novos e 16 como mais velhos. As regras de coerência identificaram 17 indivíduos, três casos comuns aos dois critérios.
-Os 51 casos resultantes (0,47% do treino) foram classificados automaticamente nas categorias apresentadas na tabela 16.
+Os 51 casos resultantes (0,47% do treino) foram classificados automaticamente nas categorias apresentadas na @tab-anomalias.
 
 #figure(
   table(
@@ -905,7 +971,7 @@ Dos 226 indivíduos identificados, 64,2% foram previstos numa faixa inferior à 
 excecional ou de uma limitação do modelo.
 
 == Análise de casos individuais
-As Tabelas 18 e 19 apresentam os seis indivíduos classificados pelo Notebook 4 como prováveis erros de registo e exemplos de perfis excecionais, respetivamente. 
+As Tabelas 19 e 20 apresentam os seis indivíduos classificados pelo Notebook 4 como prováveis erros de registo e exemplos de perfis excecionais, respetivamente. 
 
 #figure(
   table(
@@ -982,7 +1048,7 @@ o indivíduo analisado, considerando a pontuação da faixa prevista pelo modelo
 à submissão 6.
 
 #figure(
-  image("Imagens/shap13301.png", width: 75%),
+  image("Imagens/shap13301.png", width: 58%),
   caption: [Análise SHAP individual do PID 13301
     para a faixa dos 55–59 anos.],
 ) <fig-shap-13301>
@@ -990,7 +1056,7 @@ o indivíduo analisado, considerando a pontuação da faixa prevista pelo modelo
 No PID 13301 (pertence à faixa dos 85 ou mais anos, previsto como 55–59), a composição familiar, a situação profissional e a ausência de dificuldades de autonomia favoreceram a previsão de uma faixa inferior. Apesar da sinalização automática como provável erro de registo, o perfil é plausível.
 
 #figure(
-  image("Imagens/shap874.png", width: 75%),
+  image("Imagens/shap874.png", width: 58%),
   caption: [Análise SHAP individual do PID 874
     para a faixa dos 50–54 anos.],
 ) <fig-shap-874>
@@ -1172,10 +1238,17 @@ notebooks.
 
 ```bash
 pip install -r requirements.txt
+cd notebooks
+jupyter nbconvert --to notebook --execute Notebook_01.ipynb --inplace
+jupyter nbconvert --to notebook --execute Notebook_02.ipynb --inplace
+jupyter nbconvert --to notebook --execute Notebook_03.ipynb --inplace
+jupyter nbconvert --to notebook --execute Notebook_04.ipynb --inplace
 ```
 
 A preservação das previsões fora da amostra em cache permite recuperar os resultados de referência,
-distinguindo-se da reprodução integral do treino.
+distinguindo-se da reprodução integral do treino. As caches principais (`oof_ordinal_lgbm_hgb.csv`,
+`previsoes_oof_nb04.csv`, `previsoes_oof_perfil.csv`) permitem recuperar esses resultados; apagá-las
+obriga a recalcular e, com versões diferentes das bibliotecas, os valores podem variar ligeiramente.
 
 As experiências complementares podem ser executadas a partir da raiz do projeto:
 
@@ -1186,7 +1259,7 @@ python experiencias/scripts/exp_selecao_correlacao.py
 
 Para preservar a legibilidade dos notebooks principais, as experiências exploratórias complementares foram organizadas separadamente. Os ficheiros registo_experiencias.md e experiencias_rui.md documentam as configurações avaliadas, os resultados obtidos e as decisões metodológicas. Os scripts disponíveis encontram-se na pasta experiencias/scripts/. Algumas experiências exploratórias não incorporadas na solução final encontram-se exclusivamente documentadas nos registos experimentais.
 
-Para a análise complementar de anomalias com conjuntos reduzidos de atributos, foi preservado o ficheiro previsoes_oof_perfil.csv, que contém as probabilidades fora da amostra das duas configurações reduzidas. A execução da secção 4.5 do Notebook 4 permite reproduzir os resultados e gerar a lista de indivíduos sinalizados no ficheiro anomalias_perfil_nb04.csv.
+Para a análise complementar de anomalias com conjuntos reduzidos de atributos, foi preservado o ficheiro previsoes_oof_perfil.csv, que contém as probabilidades fora da amostra das duas configurações reduzidas. A execução da secção 4.5 do Notebook 4 permite reproduzir os resultados e gerar a lista de indivíduos sinalizados no ficheiro anomalias_perfil_nb04.csv. O PDF é gerado com `typst compile report/main.typ report/main.pdf`.
 
 = Conclusões e Recomendações
 O trabalho desenvolvido permitiu explorar a relação entre características de saúde, hábitos de vida e condições socioeconómicas dos indivíduos e a respetiva faixa etária. A análise dos dados evidenciou a importância das etapas da vida, da composição do agregado familiar, das doenças crónicas, da autonomia e das regras de aplicação do questionário.
@@ -1225,11 +1298,36 @@ qualidade dos dados de inquéritos, permitindo
 priorizar registos com potenciais incoerências
 para análise especializada.
 
-Como trabalho futuro, recomenda-se a validação
-dos casos sinalizados através dos registos originais e a exploração de modelos menos dependentes das regras de aplicação do questionário.
+== Recomendações
+
+- *Uso responsável:* usar as previsões apenas para triagem e caracterização
+  agregada, nunca como diagnóstico individual, exigindo revisão humana dos
+  casos sinalizados e garantindo o uso ético dos microdados.
+- *Monitorização:* acompanhar o desempenho por faixa e subgrupos e documentar
+  as limitações do modelo.
+
+== Trabalho futuro
+
+- *Validação das anomalias:* confirmar os 51 + 68 casos candidatos nos
+  registos originais do INE e medir a taxa de confirmação.
+- *Recolha de dados:* reduzir a dependência das regras de routing do
+  questionário e recolher idade exata/ano de nascimento ou medidas biológicas
+  mais próximas da idade, para tentar superar o teto de ~0,51.
+- *Modelação:* validação externa em dados de outra edição do INS (ou de um
+  estudo com variáveis compatíveis), calibração e incerteza, e modelos menos
+  dependentes das variáveis de routing.
 
 = Referências bibliográficas
 
-- Frank, E. e Hall, M. (2001). _A Simple Approach to
-  Ordinal Classification_. European Conference on
-  Machine Learning, LNCS 2167. 
+- INE (2020). _Inquérito Nacional de Saúde 2019_. Lisboa: Instituto Nacional
+  de Estatística.
+- Frank, E. e Hall, M. (2001). _A Simple Approach to Ordinal Classification_.
+  European Conference on Machine Learning, LNCS 2167.
+- Chen, T. e Guestrin, C. (2016). _XGBoost: A Scalable Tree Boosting System_.
+  KDD 2016.
+- Ke, G. et al. (2017). _LightGBM: A Highly Efficient Gradient Boosting
+  Decision Tree_. NeurIPS 2017.
+- Pedregosa, F. et al. (2011). _Scikit-learn: Machine Learning in Python_.
+  JMLR 12.
+- Lundberg, S. e Lee, S.-I. (2017). _A Unified Approach to Interpreting Model
+  Predictions_. NeurIPS 2017.
